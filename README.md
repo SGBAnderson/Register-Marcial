@@ -33,6 +33,12 @@ O sistema junta **tudo em um só lugar**, sempre atualizado e disponível para q
 - Painel com números da associação: total de alunos, alunos por faixa, por núcleo, aniversariantes do mês.
 - Exportar listas para Excel, o que ajuda na prestação de contas a prefeitura, escolas, patrocinadores e editais.
 
+**Configurações (só para administradores)**
+- Cadastrar e editar núcleos (sede, escolas, outros locais), turmas (dias, horário, professor) e usuários.
+- Criar acesso para professores e administradores; o novo usuário recebe um convite por e-mail.
+- Ajustar a lista de faixas e o tempo mínimo em cada uma para o próximo exame.
+- Desativar em vez de apagar, para não perder o histórico.
+
 **Segurança e privacidade (LGPD)**
 - Acesso com login e senha.
 - Cada professor vê apenas os alunos das suas turmas; a diretoria vê tudo.
