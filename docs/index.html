@@ -128,6 +128,9 @@ form .sec h2{font-size:20px;margin-bottom:12px}
 .fq .bar{height:12px}
 .fq .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
 .scrollbox{max-height:520px;overflow:auto}
+.per{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.per .nav{width:44px;padding:0;justify-content:center;font-size:22px}
+.per .nav:disabled{opacity:.35;cursor:default}
 .k3{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:600px){.k3 .kpi{padding:12px}.k3 .kpi b{font-size:34px}.k3 .kpi span{font-size:13px;display:block;line-height:1.3}}
 .view{display:none}.view.on{display:block}
@@ -306,9 +309,10 @@ let AL=RAW.map((r,i)=>{const a={id:i+1,nome:r[0],sexo:r[1],nasc:r[2],turma:r[3],
 let nextId=AL.length+1,cur='inicio',editId=null,fichaId=null,histId=null,chId=null;
 let seed=20261208;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const base={};AL.forEach(a=>base[a.id]=.6+rnd()*.38);
-const CH={};TUR.forEach(t=>{CH[t.id]=[];const l=AL.filter(a=>a.turma==t.id&&a.status=='Ativo'),d=new Date(today);
- for(let i=0;i<56;i++){d.setDate(d.getDate()-1);if(t.wd.includes(d.getDay())){const p={};l.forEach(a=>p[a.id]=rnd()<base[a.id]);CH[t.id].push({d:iso(d),p})}}});
-const freq=a=>{const s=(CH[a.turma]||[]).filter(c=>a.id in c.p),n=s.filter(c=>c.p[a.id]).length;return{n,t:s.length,pc:s.length?Math.round(n/s.length*100):null}};
+const CH={};const d0=new Date(today.getFullYear()-1,1,1);TUR.forEach(t=>{CH[t.id]=[];const l=AL.filter(a=>a.turma==t.id&&a.status=='Ativo'),d=new Date(d0);
+ while(d<today){if(d.getMonth()!=0&&t.wd.includes(d.getDay())){const p={},k=iso(d);l.forEach(a=>{if(a.hist[a.hist.length-1].d<=k)p[a.id]=rnd()<base[a.id]});if(Object.keys(p).length)CH[t.id].push({d:k,p})}d.setDate(d.getDate()+1)}CH[t.id].reverse()});
+const d56=(()=>{const d=new Date(today);d.setDate(d.getDate()-56);return iso(d)})();
+const freq=(a,f=c=>c.d>=d56)=>{const s=(CH[a.turma]||[]).filter(c=>f(c)&&a.id in c.p),n=s.filter(c=>c.p[a.id]).length;return{n,t:s.length,pc:s.length?Math.round(n/s.length*100):null}};
 const DS=['dom','seg','ter','qua','qui','sex','sáb'];
 
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2800)};
@@ -368,17 +372,29 @@ $('#frm').addEventListener('submit',e=>{e.preventDefault();const v={};F.forEach(
  toast(editId?'Cadastro atualizado.':'Aluno cadastrado.');editId=null;ficha(a.id)});
 $('#cancel').addEventListener('click',()=>{editId?ficha(editId):go('alunos');editId=null});
 
-function turmas(){$('#turmas').innerHTML=TUR.map(t=>{const l=ativos().filter(a=>a.turma==t.id);return `<div class="card turma"><h2>${esc(t.n)}</h2><p>${esc(nuc(t.nuc).n)}</p><p>${esc(t.dias)} · ${esc(t.prof)}</p><div class="belts">${l.map(a=>chip(a.faixa)).join('')}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${l.length} alunos ativos</b><span class="sub">${CH[t.id].length} aulas registradas</span></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn pri" type="button" data-ch="${t.id}">Fazer chamada</button><button class="btn" type="button" data-hist="${t.id}">Ver histórico</button></div></div>`}).join('')}
-function hist(id){const t=tur(id);if(!t)return go('turmas');histId=id;const s=CH[id],al=AL.filter(a=>a.turma==id&&s.some(c=>a.id in c.p));
- const tot=s.reduce((x,c)=>x+Object.keys(c.p).length,0),pr=s.reduce((x,c)=>x+Object.values(c.p).filter(Boolean).length,0),med=tot?Math.round(pr/tot*100):0;
- const fq=al.map(a=>[a,freq(a)]).sort((x,y)=>x[1].pc-y[1].pc),baixo=fq.filter(f=>f[1].pc<75).length;
+function turmas(){$('#turmas').innerHTML=TUR.map(t=>{const l=ativos().filter(a=>a.turma==t.id);return `<div class="card turma"><h2>${esc(t.n)}</h2><p>${esc(nuc(t.nuc).n)}</p><p>${esc(t.dias)} · ${esc(t.prof)}</p><div class="belts">${l.map(a=>chip(a.faixa)).join('')}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${l.length} alunos ativos</b><span class="sub">${CH[t.id].filter(c=>c.d.slice(0,7)==iso(today).slice(0,7)).length} aulas este mês</span></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn pri" type="button" data-ch="${t.id}">Fazer chamada</button><button class="btn" type="button" data-hist="${t.id}">Ver histórico</button></div></div>`}).join('')}
+let hY=today.getFullYear(),hM=today.getMonth();
+function hist(id){const t=tur(id);if(!t)return go('turmas');histId=id;
+ const anos=[...new Set(Object.values(CH).flat().map(c=>+c.d.slice(0,4)))].sort((a,b)=>b-a);if(!anos.includes(hY))anos.unshift(hY);
+ const inP=c=>+c.d.slice(0,4)==hY&&(hM===''||+c.d.slice(5,7)-1==hM),per=hM===''?`em ${hY}`:`em ${MES[hM]} de ${hY}`;
+ const s=CH[id].filter(inP),al=AL.filter(a=>a.turma==id&&s.some(c=>a.id in c.p));
+ const tot=s.reduce((x,c)=>x+Object.keys(c.p).length,0),pr=s.reduce((x,c)=>x+Object.values(c.p).filter(Boolean).length,0),med=tot?Math.round(pr/tot*100)+'%':'—';
+ const fq=al.map(a=>[a,freq(a,inP)]).sort((x,y)=>x[1].pc-y[1].pc),baixo=fq.filter(f=>f[1].pc<75).length;
  $('#v-hist').innerHTML=`<div class="head"><div><button class="btn" type="button" data-go="turmas" style="margin-bottom:14px">← Voltar para turmas</button><h1>Histórico de chamadas</h1><p>${esc(t.n)} · ${esc(nuc(t.nuc).n)} · ${esc(t.dias)} · ${esc(t.prof)}</p></div>
  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" id="hExp"><svg><use href="#i-dl"/></svg>Exportar Excel</button><button class="btn pri" type="button" data-ch="${id}">Fazer chamada</button></div></div>
- <div class="kpis k3"><div class="kpi"><b>${s.length}</b><span>aulas nas últimas 8 semanas</span></div><div class="kpi"><b>${med}%</b><span>frequência média da turma</span></div><div class="kpi"><b>${baixo}</b><span>aluno${baixo==1?'':'s'} abaixo de 75%</span></div></div>
+ <div class="per"><button class="btn nav" type="button" id="hPrev" aria-label="Mês anterior" ${hM===''?'disabled':''}>‹</button>
+ <select id="hM" aria-label="Mês"><option value="">Ano inteiro</option>${MES.map((m,i)=>`<option value="${i}"${i===hM?' selected':''}>${m[0].toUpperCase()+m.slice(1)}</option>`).join('')}</select>
+ <select id="hY" aria-label="Ano">${anos.map(y=>`<option${y==hY?' selected':''}>${y}</option>`).join('')}</select>
+ <button class="btn nav" type="button" id="hNext" aria-label="Próximo mês" ${hM===''||(hY==today.getFullYear()&&hM==today.getMonth())?'disabled':''}>›</button></div>
+ <div class="kpis k3"><div class="kpi"><b>${s.length}</b><span>aulas ${per}</span></div><div class="kpi"><b>${med}</b><span>frequência média da turma</span></div><div class="kpi"><b>${baixo}</b><span>aluno${baixo==1?'':'s'} abaixo de 75%</span></div></div>
  <div class="grid2"><div class="card"><h2>Aulas</h2><p class="sub" style="margin:-8px 0 8px">Toque em uma aula para ver quem faltou.</p><div class="scrollbox">${s.map(c=>{const ids=Object.keys(c.p),np=ids.filter(k=>c.p[k]).length,fal=ids.filter(k=>!c.p[k]).map(k=>AL.find(a=>a.id==k)?.nome).filter(Boolean);
-  return `<details class="aula"><summary><span><b>${fmt(c.d)}</b> <span class="sub">${DS[pd(c.d).getDay()]}</span></span><span class="sub">${np} de ${ids.length} presentes</span><span class="bar" style="width:${ids.length?np/ids.length*100:0}%"></span></summary><p>${fal.length?'Faltaram: '+fal.map(esc).join(', '):'Turma completa, ninguém faltou.'}</p></details>`}).join('')||'<div class="empty">Nenhuma chamada registrada.</div>'}</div></div>
- <div class="card"><h2>Frequência por aluno</h2><p class="sub" style="margin:-8px 0 12px">Abaixo de 75% aparece em vermelho, para a diretoria acompanhar.</p><div class="fq">${fq.map(([a,f])=>`<a href="#alunos" data-ficha="${a.id}" style="color:inherit">${esc(a.nome)}</a><span><span class="bar" style="display:block;width:${f.pc}%;background:${f.pc<75?'var(--red)':'var(--ok)'}"></span></span><span class="n">${f.pc}%</span>`).join('')}</div></div></div>`;
- $('#hExp').addEventListener('click',()=>toast('No sistema real, baixa o histórico de chamadas da turma em Excel.'));show('hist')}
+  return `<details class="aula"><summary><span><b>${fmt(c.d)}</b> <span class="sub">${DS[pd(c.d).getDay()]}</span></span><span class="sub">${np} de ${ids.length} presentes</span><span class="bar" style="width:${ids.length?np/ids.length*100:0}%"></span></summary><p>${fal.length?'Faltaram: '+fal.map(esc).join(', '):'Turma completa, ninguém faltou.'}</p></details>`}).join('')||`<div class="empty">Nenhuma aula registrada ${per}.${hM===0?' Janeiro é mês de férias.':''}</div>`}</div></div>
+ <div class="card"><h2>Frequência por aluno</h2><p class="sub" style="margin:-8px 0 12px">${per[0].toUpperCase()+per.slice(1)}. Abaixo de 75% aparece em vermelho.</p>${fq.length?`<div class="fq">${fq.map(([a,f])=>`<a href="#alunos" data-ficha="${a.id}" style="color:inherit">${esc(a.nome)}</a><span><span class="bar" style="display:block;width:${f.pc}%;background:${f.pc<75?'var(--red)':'var(--ok)'}"></span></span><span class="n">${f.pc}%</span>`).join('')}</div>`:'<div class="empty">Sem chamadas neste período.</div>'}</div></div>`;
+ $('#hM').addEventListener('input',e=>{hM=e.target.value===''?'':+e.target.value;hist(id)});
+ $('#hY').addEventListener('input',e=>{hY=+e.target.value;hist(id)});
+ const mv=k=>{let m=hM+k,y=hY;if(m<0){m=11;y--}if(m>11){m=0;y++}hM=m;hY=y;hist(id)};
+ $('#hPrev').addEventListener('click',()=>mv(-1));$('#hNext').addEventListener('click',()=>mv(1));
+ $('#hExp').addEventListener('click',()=>toast(`No sistema real, baixa as chamadas da turma ${per} em Excel.`));show('hist')}
 let pres={};
 function chamada(id){chId=id;const t=tur(id),l=ativos().filter(a=>a.turma==id);pres={};l.forEach(a=>pres[a.id]=true);
  $('#chT').textContent='Chamada: '+t.n;$('#chS').textContent=today.toLocaleDateString('pt-BR')+' · '+t.dias;
@@ -387,7 +403,7 @@ function chamada(id){chId=id;const t=tur(id),l=ativos().filter(a=>a.turma==id);p
 $('#chX').addEventListener('click',()=>$('#chamada').classList.remove('on'));
 $('#chOk').addEventListener('click',()=>{const n=Object.values(pres).filter(Boolean).length,f=Object.values(pres).length-n;$('#chamada').classList.remove('on');
  const d=iso(today),s=CH[chId],p={};Object.keys(pres).forEach(k=>p[k]=pres[k]);const i=s.findIndex(c=>c.d==d);if(i>=0)s[i].p=p;else s.unshift({d,p});
- toast(`Chamada salva no histórico: ${n} presentes, ${f} falta${f==1?'':'s'}.`);cur=='hist'?hist(chId):turmas()});
+ hY=today.getFullYear();hM=today.getMonth();toast(`Chamada salva no histórico: ${n} presentes, ${f} falta${f==1?'':'s'}.`);cur=='hist'?hist(chId):turmas()});
 
 function exames(){const n=$('#eN').value,l=aptos().filter(a=>!n||tur(a.turma).nuc==n).sort((x,y)=>months(y.desde)-months(x.desde));
  $('#exLista').innerHTML=l.map(a=>`<label class="ex"><input type="checkbox" value="${a.id}"><span><span class="nm">${esc(a.nome)}</span><br><span class="sub">${esc(tur(a.turma).n)} · há ${tempo(months(a.desde))} na faixa</span></span><span class="to">${chip(a.faixa)}→${chip(a.faixa+1)}</span></label>`).join('')||'<div class="empty">Nenhum aluno apto no momento.</div>'}
