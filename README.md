@@ -43,7 +43,7 @@ O sistema junta **tudo em um só lugar**, sempre atualizado e disponível para q
 | Etapa | Entrega |
 |---|---|
 | **1. Essencial** | Login, cadastro completo de alunos, responsáveis, turmas e núcleos, faixas com histórico, busca, filtros, exportação para Excel e importação das planilhas atuais. |
-| **2. Dia a dia** | Chamada de presença pelo celular durante a aula, exames de faixa, aniversariantes e relatórios. |
+| **2. Dia a dia** | Chamada de presença pelo celular durante a aula, histórico de chamadas e frequência de cada aluno por turma, exames de faixa, aniversariantes e relatórios. |
 | **3. Extras** (se fizer sentido) | Ficha de inscrição online para os pais, carteirinha digital do aluno, controle de contribuições. |
 
 ## Quanto custa para a associação

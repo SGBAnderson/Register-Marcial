@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Suricates Cadastro Protótipo</title>
-<meta name="claude:search" content="Protótipo clicável de um sistema de cadastro de alunos de Taekwondo, com painel, lista de alunos com faixas coloridas, ficha do aluno, formulário de cadastro, turmas com chamada e exames de faixa. Funciona no celular e no computador, com barra lateral preta e faixas como cor principal. Parecido com um sistema de gestão de academia ou escola de artes marciais.">
+<meta name="claude:search" content="Protótipo clicável de um sistema de cadastro de alunos de Taekwondo, com painel, lista de alunos com faixas coloridas, ficha do aluno, formulário de cadastro, turmas com chamada e histórico de frequência, e exames de faixa. Funciona no celular e no computador, com barra lateral preta e faixas como cor principal. Parecido com um sistema de gestão de academia ou escola de artes marciais.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
@@ -40,7 +40,7 @@ nav .note{margin-top:auto;color:#8d9198;font-size:13px;padding:8px}
 main{padding:28px clamp(16px,4vw,48px) 60px;max-width:1240px;width:100%}
 .head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:22px}
 .head p{margin:6px 0 0;color:var(--mute)}
-.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+.btn{text-decoration:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:600}
 .btn:hover{background:var(--panel)}
 .btn.pri{background:var(--red);border-color:var(--red);color:#fff}
 .btn.pri:hover{filter:brightness(1.08)}
@@ -118,6 +118,18 @@ form .sec h2{font-size:20px;margin-bottom:12px}
 #login .f{text-align:left;margin-top:12px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;opacity:0;transition:.25s;z-index:30;max-width:calc(100% - 32px);pointer-events:none}
 #toast.on{opacity:1;transform:translateX(-50%)}
+.aula{border-bottom:1px solid var(--line)}
+.aula:last-child{border:0}
+.aula summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;min-height:44px;cursor:pointer;list-style:none}
+.aula summary::-webkit-details-marker{display:none}
+.aula summary .bar{grid-column:1/-1;height:6px;background:var(--ok)}
+.aula p{margin:0 0 12px;font-size:15px}
+.fq{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 3.2em;gap:10px 12px;align-items:center;font-size:15px}
+.fq .bar{height:12px}
+.fq .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.scrollbox{max-height:520px;overflow:auto}
+.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:600px){.k3 .kpi{padding:12px}.k3 .kpi b{font-size:34px}.k3 .kpi span{font-size:13px;display:block;line-height:1.3}}
 .view{display:none}.view.on{display:block}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 @media(max-width:899px){
@@ -222,6 +234,8 @@ main{padding-bottom:100px}
   <div class="turmas" id="turmas"></div>
  </section>
 
+ <section class="view" id="v-hist"></section>
+
  <section class="view" id="v-exames">
   <div class="head"><div><h1>Exame de faixa</h1><p>Alunos ativos com 6 meses ou mais na faixa atual. <span class="tag f2">Fase 2</span></p></div>
    <button class="btn pri" id="aprov" type="button">Registrar aprovação</button></div>
@@ -263,7 +277,7 @@ const ini=n=>n.split(' ').filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join('')
 const BELTS=[['Branca','#f4f4f0'],['Branca ponta amarela','#f4f4f0','#f2c200'],['Amarela','#f2c200'],['Amarela ponta verde','#f2c200','#1f9d4c'],['Verde','#1f9d4c'],['Verde ponta azul','#1f9d4c','#1d4fd6'],['Azul','#1d4fd6'],['Azul ponta vermelha','#1d4fd6','#d0202e'],['Vermelha','#d0202e'],['Vermelha ponta preta','#d0202e','#111'],['Preta 1º Dan','#111']];
 const chip=(f,big)=>{const b=BELTS[f];return `<span class="belt${b[2]?' tip':''}${big?' big':''}" style="--c:${b[1]};--t:${b[2]||b[1]}" title="${b[0]}"></span>`};
 const NUC=[{id:'sede',n:'Sede da associação'},{id:'esA',n:'E.M. Monteiro Lobato'},{id:'esB',n:'E.E. Cecília Meireles'}];
-const TUR=[{id:'t1',n:'Kids 6 a 9 anos',nuc:'sede',dias:'Ter e Qui, 17h30',prof:'Prof.ª Juliana Rocha'},{id:'t2',n:'Juvenil 10 a 15 anos',nuc:'sede',dias:'Ter e Qui, 18h30',prof:'Prof. Ricardo Alves'},{id:'t3',n:'Adulto',nuc:'sede',dias:'Seg, Qua e Sex, 20h',prof:'Prof. Ricardo Alves'},{id:'t4',n:'Projeto escola, manhã',nuc:'esA',dias:'Qua, 9h',prof:'Prof. Marcos Lima'},{id:'t5',n:'Projeto escola, tarde',nuc:'esB',dias:'Sex, 14h',prof:'Prof. Marcos Lima'}];
+const TUR=[{id:'t1',n:'Kids 6 a 9 anos',nuc:'sede',dias:'Ter e Qui, 17h30',wd:[2,4],prof:'Prof.ª Juliana Rocha'},{id:'t2',n:'Juvenil 10 a 15 anos',nuc:'sede',dias:'Ter e Qui, 18h30',wd:[2,4],prof:'Prof. Ricardo Alves'},{id:'t3',n:'Adulto',nuc:'sede',dias:'Seg, Qua e Sex, 20h',wd:[1,3,5],prof:'Prof. Ricardo Alves'},{id:'t4',n:'Projeto escola, manhã',nuc:'esA',dias:'Qua, 9h',wd:[3],prof:'Prof. Marcos Lima'},{id:'t5',n:'Projeto escola, tarde',nuc:'esB',dias:'Sex, 14h',wd:[5],prof:'Prof. Marcos Lima'}];
 const tur=id=>TUR.find(t=>t.id==id),nuc=id=>NUC.find(n=>n.id==id);
 const RAW=[
 ['Ana Clara Souza','F','2018-12-14','t1',1,'2026-03-10','Patrícia Souza','Mãe','E.M. Monteiro Lobato','2º ano',1,'Alergia a amendoim',1],
@@ -289,7 +303,13 @@ const RAW=[
 ['Roberto Silva','M','1979-01-30','t3',9,'2024-12-10','','','','',1,'Hipertensão controlada',0],
 ['Thiago Moura','M','2004-04-16','t3',2,'2026-06-28','','','','',1,'',1,'Inativo']];
 let AL=RAW.map((r,i)=>{const a={id:i+1,nome:r[0],sexo:r[1],nasc:r[2],turma:r[3],faixa:r[4],desde:r[5],resp:r[6],par:r[7],escola:r[8],serie:r[9],lgpd:!!r[10],saude:r[11],img:!!r[12],status:r[13]||'Ativo',tel:`(11) 95555-${String(1000+i*137).slice(-4)}`};a.hist=[];for(let k=a.faixa;k>=0;k--)a.hist.push({f:k,d:addM(a.desde,-(a.faixa-k)*8)});return a});
-let nextId=AL.length+1,cur='inicio',editId=null,fichaId=null;
+let nextId=AL.length+1,cur='inicio',editId=null,fichaId=null,histId=null,chId=null;
+let seed=20261208;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const base={};AL.forEach(a=>base[a.id]=.6+rnd()*.38);
+const CH={};TUR.forEach(t=>{CH[t.id]=[];const l=AL.filter(a=>a.turma==t.id&&a.status=='Ativo'),d=new Date(today);
+ for(let i=0;i<56;i++){d.setDate(d.getDate()-1);if(t.wd.includes(d.getDay())){const p={};l.forEach(a=>p[a.id]=rnd()<base[a.id]);CH[t.id].push({d:iso(d),p})}}});
+const freq=a=>{const s=(CH[a.turma]||[]).filter(c=>a.id in c.p),n=s.filter(c=>c.p[a.id]).length;return{n,t:s.length,pc:s.length?Math.round(n/s.length*100):null}};
+const DS=['dom','seg','ter','qua','qui','sex','sáb'];
 
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2800)};
 const ativos=()=>AL.filter(a=>a.status=='Ativo');
@@ -327,7 +347,7 @@ function ficha(id){const a=AL.find(x=>x.id==id);if(!a)return go('alunos');fichaI
  <div class="prof"><span class="av">${esc(ini(a.nome))}</span><div class="bx"><h1>${esc(a.nome)}</h1><p class="sub" style="margin:6px 0 0">${age(a.nasc)} anos · nascido${a.sexo=='F'?'a':''} em ${fmt(a.nasc)} · <span class="tag${a.status!='Ativo'?' warn':''}">${a.status}</span></p></div>
  <div style="display:flex;align-items:center;gap:12px">${chip(a.faixa,1)}<div><b>${BELTS[a.faixa][0]}</b><br><span class="sub">há ${tempo(m)}</span></div></div></div>
  <div class="grid2">
-  <div class="card"><h2>Matrícula</h2><dl><dt>Turma</dt><dd>${esc(t.n)}</dd><dt>Núcleo</dt><dd>${esc(nuc(t.nuc).n)}</dd><dt>Horário</dt><dd>${esc(t.dias)}</dd><dt>Professor</dt><dd>${esc(t.prof)}</dd><dt>Ingresso</dt><dd>${fmt(a.hist[a.hist.length-1].d)}</dd></dl></div>
+  <div class="card"><h2>Matrícula</h2><dl><dt>Turma</dt><dd>${esc(t.n)}</dd><dt>Núcleo</dt><dd>${esc(nuc(t.nuc).n)}</dd><dt>Horário</dt><dd>${esc(t.dias)}</dd><dt>Professor</dt><dd>${esc(t.prof)}</dd><dt>Ingresso</dt><dd>${fmt(a.hist[a.hist.length-1].d)}</dd>${(fq=>fq.t?`<dt>Frequência</dt><dd>${fq.pc<75?`<span class="tag warn">${fq.pc}%</span>`:`<b>${fq.pc}%</b>`} <span class="sub">(${fq.n} de ${fq.t} aulas, últimas 8 semanas)</span></dd>`:'')(freq(a))}</dl></div>
   <div class="card"><h2>${menor?'Responsável':'Contato'}</h2><dl>${menor?`<dt>Nome</dt><dd>${esc(a.resp)||'—'}</dd><dt>Parentesco</dt><dd>${esc(a.par)||'—'}</dd>`:''}<dt>WhatsApp</dt><dd>${esc(a.tel)||'—'}</dd>${a.escola?`<dt>Escola</dt><dd>${esc(a.escola)}</dd><dt>Série</dt><dd>${esc(a.serie)||'—'}</dd>`:''}</dl></div>
   <div class="card"><h2>Histórico de graduações</h2><ul class="tl">${a.hist.map(h=>`<li>${chip(h.f)}<span>${BELTS[h.f][0]}</span><span class="sub">${fmt(h.d)}</span></li>`).join('')}</ul></div>
   <div class="card"><h2>Saúde e autorizações</h2><dl><dt>Saúde</dt><dd>${esc(a.saude)||'Nada informado'}</dd><dt>Termo LGPD</dt><dd>${a.lgpd?'Assinado':'<span class="tag warn">Pendente</span>'}</dd><dt>Uso de imagem</dt><dd>${a.img?'Autorizado':'Não autorizado'}</dd></dl></div>
@@ -348,14 +368,26 @@ $('#frm').addEventListener('submit',e=>{e.preventDefault();const v={};F.forEach(
  toast(editId?'Cadastro atualizado.':'Aluno cadastrado.');editId=null;ficha(a.id)});
 $('#cancel').addEventListener('click',()=>{editId?ficha(editId):go('alunos');editId=null});
 
-function turmas(){$('#turmas').innerHTML=TUR.map(t=>{const l=ativos().filter(a=>a.turma==t.id);return `<div class="card turma"><h2>${esc(t.n)}</h2><p>${esc(nuc(t.nuc).n)}</p><p>${esc(t.dias)} · ${esc(t.prof)}</p><div class="belts">${l.map(a=>chip(a.faixa)).join('')}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${l.length} alunos ativos</b><button class="btn" type="button" data-ch="${t.id}">Fazer chamada</button></div></div>`}).join('')}
+function turmas(){$('#turmas').innerHTML=TUR.map(t=>{const l=ativos().filter(a=>a.turma==t.id);return `<div class="card turma"><h2>${esc(t.n)}</h2><p>${esc(nuc(t.nuc).n)}</p><p>${esc(t.dias)} · ${esc(t.prof)}</p><div class="belts">${l.map(a=>chip(a.faixa)).join('')}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${l.length} alunos ativos</b><span class="sub">${CH[t.id].length} aulas registradas</span></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn pri" type="button" data-ch="${t.id}">Fazer chamada</button><button class="btn" type="button" data-hist="${t.id}">Ver histórico</button></div></div>`}).join('')}
+function hist(id){const t=tur(id);if(!t)return go('turmas');histId=id;const s=CH[id],al=AL.filter(a=>a.turma==id&&s.some(c=>a.id in c.p));
+ const tot=s.reduce((x,c)=>x+Object.keys(c.p).length,0),pr=s.reduce((x,c)=>x+Object.values(c.p).filter(Boolean).length,0),med=tot?Math.round(pr/tot*100):0;
+ const fq=al.map(a=>[a,freq(a)]).sort((x,y)=>x[1].pc-y[1].pc),baixo=fq.filter(f=>f[1].pc<75).length;
+ $('#v-hist').innerHTML=`<div class="head"><div><button class="btn" type="button" data-go="turmas" style="margin-bottom:14px">← Voltar para turmas</button><h1>Histórico de chamadas</h1><p>${esc(t.n)} · ${esc(nuc(t.nuc).n)} · ${esc(t.dias)} · ${esc(t.prof)}</p></div>
+ <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" id="hExp"><svg><use href="#i-dl"/></svg>Exportar Excel</button><button class="btn pri" type="button" data-ch="${id}">Fazer chamada</button></div></div>
+ <div class="kpis k3"><div class="kpi"><b>${s.length}</b><span>aulas nas últimas 8 semanas</span></div><div class="kpi"><b>${med}%</b><span>frequência média da turma</span></div><div class="kpi"><b>${baixo}</b><span>aluno${baixo==1?'':'s'} abaixo de 75%</span></div></div>
+ <div class="grid2"><div class="card"><h2>Aulas</h2><p class="sub" style="margin:-8px 0 8px">Toque em uma aula para ver quem faltou.</p><div class="scrollbox">${s.map(c=>{const ids=Object.keys(c.p),np=ids.filter(k=>c.p[k]).length,fal=ids.filter(k=>!c.p[k]).map(k=>AL.find(a=>a.id==k)?.nome).filter(Boolean);
+  return `<details class="aula"><summary><span><b>${fmt(c.d)}</b> <span class="sub">${DS[pd(c.d).getDay()]}</span></span><span class="sub">${np} de ${ids.length} presentes</span><span class="bar" style="width:${ids.length?np/ids.length*100:0}%"></span></summary><p>${fal.length?'Faltaram: '+fal.map(esc).join(', '):'Turma completa, ninguém faltou.'}</p></details>`}).join('')||'<div class="empty">Nenhuma chamada registrada.</div>'}</div></div>
+ <div class="card"><h2>Frequência por aluno</h2><p class="sub" style="margin:-8px 0 12px">Abaixo de 75% aparece em vermelho, para a diretoria acompanhar.</p><div class="fq">${fq.map(([a,f])=>`<a href="#alunos" data-ficha="${a.id}" style="color:inherit">${esc(a.nome)}</a><span><span class="bar" style="display:block;width:${f.pc}%;background:${f.pc<75?'var(--red)':'var(--ok)'}"></span></span><span class="n">${f.pc}%</span>`).join('')}</div></div></div>`;
+ $('#hExp').addEventListener('click',()=>toast('No sistema real, baixa o histórico de chamadas da turma em Excel.'));show('hist')}
 let pres={};
-function chamada(id){const t=tur(id),l=ativos().filter(a=>a.turma==id);pres={};l.forEach(a=>pres[a.id]=true);
+function chamada(id){chId=id;const t=tur(id),l=ativos().filter(a=>a.turma==id);pres={};l.forEach(a=>pres[a.id]=true);
  $('#chT').textContent='Chamada: '+t.n;$('#chS').textContent=today.toLocaleDateString('pt-BR')+' · '+t.dias;
  const r=()=>{$('#chL').innerHTML=l.map(a=>`<div class="att"><span>${esc(a.nome)}</span><button type="button" class="tog${pres[a.id]?' p':''}" data-p="${a.id}">${pres[a.id]?'Presente':'Falta'}</button></div>`).join('')};
  r();$('#chL').onclick=e=>{const b=e.target.closest('[data-p]');if(b){pres[b.dataset.p]=!pres[b.dataset.p];r()}};$('#chamada').classList.add('on');$('#chOk').focus()}
 $('#chX').addEventListener('click',()=>$('#chamada').classList.remove('on'));
-$('#chOk').addEventListener('click',()=>{const n=Object.values(pres).filter(Boolean).length,f=Object.values(pres).length-n;$('#chamada').classList.remove('on');toast(`Chamada salva: ${n} presentes, ${f} falta${f==1?'':'s'}.`)});
+$('#chOk').addEventListener('click',()=>{const n=Object.values(pres).filter(Boolean).length,f=Object.values(pres).length-n;$('#chamada').classList.remove('on');
+ const d=iso(today),s=CH[chId],p={};Object.keys(pres).forEach(k=>p[k]=pres[k]);const i=s.findIndex(c=>c.d==d);if(i>=0)s[i].p=p;else s.unshift({d,p});
+ toast(`Chamada salva no histórico: ${n} presentes, ${f} falta${f==1?'':'s'}.`);cur=='hist'?hist(chId):turmas()});
 
 function exames(){const n=$('#eN').value,l=aptos().filter(a=>!n||tur(a.turma).nuc==n).sort((x,y)=>months(y.desde)-months(x.desde));
  $('#exLista').innerHTML=l.map(a=>`<label class="ex"><input type="checkbox" value="${a.id}"><span><span class="nm">${esc(a.nome)}</span><br><span class="sub">${esc(tur(a.turma).n)} · há ${tempo(months(a.desde))} na faixa</span></span><span class="to">${chip(a.faixa)}→${chip(a.faixa+1)}</span></label>`).join('')||'<div class="empty">Nenhum aluno apto no momento.</div>'}
@@ -367,13 +399,14 @@ $('#aprov').addEventListener('click',()=>{const ids=[...document.querySelectorAl
 
 const VIEWS={inicio,alunos,novo:()=>{},turmas,exames};
 function show(v){cur=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id=='v-'+v));
- const nv=v=='ficha'?'alunos':v;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v==nv));if(VIEWS[v])VIEWS[v]();window.scrollTo(0,0)}
+ const nv=v=='ficha'?'alunos':v=='hist'?'turmas':v;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v==nv));if(VIEWS[v])VIEWS[v]();window.scrollTo(0,0)}
 function go(v){if(v=='novo'&&!editId)preenche(null);if(location.hash!='#'+v)history.replaceState(null,'','#'+v);show(v)}
 const route=()=>{const h=location.hash.slice(1);if(h=='novo')editId=null;go(VIEWS[h]?h:'inicio')};
 window.addEventListener('hashchange',route);
 document.addEventListener('click',e=>{const f=e.target.closest('[data-ficha]');if(f){e.preventDefault();ficha(+f.dataset.ficha);return}
  const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
  const c=e.target.closest('[data-ch]');if(c){chamada(c.dataset.ch);return}
+ const hb=e.target.closest('[data-hist]');if(hb){hist(hb.dataset.hist);return}
  const a=e.target.closest('a[href^="#"]');if(a&&a.getAttribute('href')=='#'+cur&&cur!='novo'){e.preventDefault();show(cur)}
  if(a&&a.getAttribute('href')=='#novo'){editId=null;preenche(null);if(cur=='novo')e.preventDefault()}});
 $('#lgf').addEventListener('submit',e=>{e.preventDefault();$('#login').classList.remove('on');toast('Bem-vindo! Este é um protótipo com dados fictícios.')});
