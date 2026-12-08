@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suricates Cadastro Protótipo</title>
+<meta name="claude:search" content="Protótipo clicável de um sistema de cadastro de alunos de Taekwondo, com painel, lista de alunos com faixas coloridas, ficha do aluno, formulário de cadastro, turmas com chamada e exames de faixa. Funciona no celular e no computador, com barra lateral preta e faixas como cor principal. Parecido com um sistema de gestão de academia ou escola de artes marciais.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday app mock-up that looks like a shipped product
+   IDEA the dojang: white dobok cloth, black belt rail, belt colours as the only data colours
+   PICTURE the working app itself: student list with belt chips, dashboard bars in belt colours
+   COLOUR white ground, ink, black rail, red #c8102e accent, belt colours for data
+   TYPE Barlow Condensed 700 titles and figures + Barlow text
+   LAYOUT laptop: black side rail + content; phone: top bar, content, bottom tab bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1013);--panel:light-dark(#f5f4f0,#171a1f);--ink:light-dark(#121316,#eceef1);--mute:light-dark(#5b6068,#9ba1aa);--line:light-dark(#e4e2dc,#272b32);--red:#c8102e;--blue:light-dark(#0b3d91,#86a8ff);--ok:light-dark(#1b7a3e,#5fd08a);--rail:#111214}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4vw,44px);text-wrap:balance}
+h2{font-size:24px}
+h3{font-size:20px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
+nav{background:var(--rail);color:#fff;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:22px 14px;gap:4px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 22px}
+.brand b{font:700 26px/1 "Barlow Condensed",sans-serif}
+.brand small{display:block;color:#a9adb4;font-size:13px}
+nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;color:#d6d8dc;text-decoration:none;font-weight:500;min-height:44px}
+nav a:hover{background:#1f2125}
+nav a.on{background:#fff;color:#111}
+nav a svg{width:22px;height:22px;flex:none}
+nav .note{margin-top:auto;color:#8d9198;font-size:13px;padding:8px}
+.top{display:none}
+main{padding:28px clamp(16px,4vw,48px) 60px;max-width:1240px;width:100%}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:22px}
+.head p{margin:6px 0 0;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+.btn:hover{background:var(--panel)}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn svg{width:18px;height:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--panel);border-radius:14px;padding:16px 18px}
+.kpi b{display:block;font:700 44px/1 "Barlow Condensed",sans-serif}
+.kpi span{color:var(--mute);font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--bg)}
+.card h2{margin-bottom:14px}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) 2.2em;gap:8px 12px;align-items:center;font-size:15px}
+.bar{height:14px;border-radius:4px;background:var(--ink);opacity:.85}
+.bars .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.lbl{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.belt{display:inline-block;width:40px;height:12px;border-radius:3px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2);flex:none}
+.belt.tip{background:linear-gradient(90deg,var(--c) 74%,var(--t) 74%)}
+.belt.big{width:64px;height:18px}
+.mini{list-style:none;margin:0;padding:0}
+.mini li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.mini li:last-child{border:0}
+.mini .r{color:var(--mute);white-space:nowrap}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.filters input{flex:1 1 240px}
+input,select,textarea{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
+textarea{min-height:80px;width:100%}
+.count{color:var(--mute);font-size:14px;margin:4px 0 8px}
+.list{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer;background:var(--bg);width:100%;text-align:left;border-left:0;border-right:0;border-top:0}
+.row:last-child{border-bottom:0}
+.row:hover{background:var(--panel)}
+.av{width:42px;height:42px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-weight:600;font-size:15px}
+.nm{font-weight:600}
+.sub{color:var(--mute);font-size:14px}
+.rt{display:flex;align-items:center;gap:10px;font-size:14px}
+.tag{font-size:13px;padding:2px 8px;border-radius:99px;background:var(--panel);white-space:nowrap;font-weight:500}
+.tag.warn{background:color-mix(in srgb,var(--red) 14%,transparent);color:light-dark(#9a0c22,#ff8b9b)}
+.tag.f2{background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue)}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.prof{display:flex;flex-wrap:wrap;align-items:center;gap:18px;background:var(--panel);border-radius:16px;padding:20px;margin-bottom:16px}
+.prof .av{width:72px;height:72px;font-size:24px;background:var(--bg)}
+.prof .bx{flex:1 1 220px}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 16px;margin:0;font-size:15px}
+dt{color:var(--mute)}dd{margin:0}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.tl li:last-child{border:0}
+form .sec{border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+form .sec h2{font-size:20px;margin-bottom:12px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 16px}
+.f label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.f input,.f select{width:100%}
+.f.wide{grid-column:1/-1}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
+.chk input{width:22px;height:22px;min-height:0}
+.err{color:light-dark(#9a0c22,#ff8b9b);font-size:14px;min-height:1.2em}
+.hint{color:var(--mute);font-size:14px;margin:-4px 0 10px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.turmas{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.turma p{margin:4px 0;color:var(--mute);font-size:15px}
+.belts{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0}
+.belts .belt{width:22px;height:9px}
+.ex{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.ex:last-child{border:0}
+.ex input{width:22px;height:22px;min-height:0}
+.ex .to{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:14px;color:var(--mute)}
+.ov{position:fixed;inset:0;background:rgba(10,10,12,.55);display:none;place-items:center;padding:16px;z-index:20}
+.ov.on{display:grid}
+.dlg{background:var(--bg);border-radius:16px;padding:20px;width:min(520px,100%);max-height:90vh;overflow:auto}
+.att{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.tog{min-height:40px;min-width:96px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font-weight:600}
+.tog.p{background:var(--ok);border-color:var(--ok);color:#fff}
+#login{background:var(--rail)}
+#login .dlg{text-align:center;padding:32px 24px}
+#login .f{text-align:left;margin-top:12px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;opacity:0;transition:.25s;z-index:30;max-width:calc(100% - 32px);pointer-events:none}
+#toast.on{opacity:1;transform:translateX(-50%)}
+.view{display:none}.view.on{display:block}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(max-width:899px){
+.app{grid-template-columns:minmax(0,1fr)}
+.top{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--rail);color:#fff;position:sticky;top:0;z-index:5}
+.top b{font:700 22px/1 "Barlow Condensed",sans-serif}
+.top small{margin-left:auto;color:#a9adb4;font-size:13px}
+nav{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;flex-direction:row;justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:6;gap:0}
+nav .brand,nav .note{display:none}
+nav a{flex-direction:column;gap:2px;font-size:12px;padding:6px 4px;flex:1;justify-content:center;text-align:center}
+nav a.on{background:#2a2c31;color:#fff}
+main{padding-bottom:100px}
+.grid2{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){.rt .bn{display:none}.row{padding:12px}.head .btn{flex:1;justify-content:center}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="logo" viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#c8102e"/><ellipse cx="24" cy="34" rx="9" ry="12" fill="#c99a5b"/><ellipse cx="24" cy="36" rx="5" ry="8" fill="#ecd3a6"/><circle cx="17" cy="9.5" r="1.8" fill="#3a2a1a"/><circle cx="31" cy="9.5" r="1.8" fill="#3a2a1a"/><ellipse cx="24" cy="15" rx="7.5" ry="6.5" fill="#c99a5b"/><ellipse cx="24" cy="18" rx="3.4" ry="3" fill="#ecd3a6"/><circle cx="24" cy="16.6" r="1.1" fill="#1a1a1a"/><ellipse cx="20.3" cy="13.2" rx="1.9" ry="1.6" fill="#3a2a1a"/><ellipse cx="27.7" cy="13.2" rx="1.9" ry="1.6" fill="#3a2a1a"/><rect x="14.6" y="30" width="18.8" height="3.4" rx="1" fill="#111"/><path d="M24 33l-3 6M24 33l3 6" stroke="#111" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M17 14.5c2.3 0 4 1.4 4.6 4"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v9M7.5 12h9"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+<symbol id="i-belt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9h20v4H2z"/><path d="M10 13l-2.5 7M14 13l2.5 7"/></symbol>
+<symbol id="i-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></symbol>
+</defs></svg>
+
+<div class="top"><svg width="32" height="32"><use href="#logo"/></svg><b>Suricates</b><small>Protótipo · dados fictícios</small></div>
+<div class="app">
+<nav aria-label="Menu">
+ <div class="brand"><svg width="44" height="44"><use href="#logo"/></svg><div><b>Suricates</b><small>Associação de Taekwondo</small></div></div>
+ <a href="#inicio" data-v="inicio"><svg><use href="#i-home"/></svg>Início</a>
+ <a href="#alunos" data-v="alunos"><svg><use href="#i-users"/></svg>Alunos</a>
+ <a href="#novo" data-v="novo"><svg><use href="#i-plus"/></svg>Novo aluno</a>
+ <a href="#turmas" data-v="turmas"><svg><use href="#i-cal"/></svg>Turmas</a>
+ <a href="#exames" data-v="exames"><svg><use href="#i-belt"/></svg>Exames</a>
+ <div class="note">Protótipo para apresentação. Todos os nomes e dados são fictícios.</div>
+</nav>
+<main>
+ <section class="view" id="v-inicio">
+  <div class="head"><div><h1>Painel da associação</h1><p id="hoje"></p></div><a class="btn pri" href="#novo"><svg><use href="#i-plus"/></svg>Novo aluno</a></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid2">
+   <div class="card"><h2>Alunos ativos por faixa</h2><div class="bars" id="porFaixa"></div></div>
+   <div class="card"><h2>Alunos ativos por núcleo</h2><div class="bars" id="porNucleo"></div>
+    <h2 style="margin-top:22px" id="anivT">Aniversariantes</h2><ul class="mini" id="aniv"></ul></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h2>Pendências</h2><ul class="mini" id="pend"></ul></div>
+ </section>
+
+ <section class="view" id="v-alunos">
+  <div class="head"><div><h1>Alunos</h1><p>Toque em um aluno para ver a ficha completa.</p></div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="exp" type="button"><svg><use href="#i-dl"/></svg>Exportar Excel</button><a class="btn pri" href="#novo"><svg><use href="#i-plus"/></svg>Novo aluno</a></div></div>
+  <div class="filters">
+   <input id="q" type="search" placeholder="Buscar por nome ou responsável" aria-label="Buscar">
+   <select id="fN" aria-label="Núcleo"></select>
+   <select id="fF" aria-label="Faixa"></select>
+   <select id="fS" aria-label="Situação"><option value="">Todas as situações</option><option>Ativo</option><option>Trancado</option><option>Inativo</option></select>
+  </div>
+  <div class="count" id="cnt"></div>
+  <div class="list" id="lista"></div>
+ </section>
+
+ <section class="view" id="v-ficha"></section>
+
+ <section class="view" id="v-novo">
+  <div class="head"><div><h1 id="formT">Novo aluno</h1><p>Campos com * são obrigatórios.</p></div></div>
+  <form id="frm" novalidate>
+   <div class="sec"><h2>Dados do aluno</h2><div class="fields">
+    <div class="f wide"><label for="nome">Nome completo *</label><input id="nome" autocomplete="off"></div>
+    <div class="f"><label for="nasc">Data de nascimento *</label><input id="nasc" type="date"></div>
+    <div class="f"><label for="sexo">Sexo</label><select id="sexo"><option value="F">Feminino</option><option value="M">Masculino</option></select></div>
+    <div class="f"><label for="sit">Situação</label><select id="sit"><option>Ativo</option><option>Trancado</option><option>Inativo</option></select></div>
+   </div></div>
+   <div class="sec"><h2>Taekwondo</h2><div class="fields">
+    <div class="f"><label for="turma">Turma *</label><select id="turma"></select></div>
+    <div class="f"><label for="faixa">Faixa atual *</label><select id="faixa"></select></div>
+    <div class="f"><label for="desde">Data da última graduação</label><input id="desde" type="date"></div>
+   </div></div>
+   <div class="sec"><h2>Responsável</h2><p class="hint" id="respHint">Obrigatório para alunos menores de 18 anos.</p><div class="fields">
+    <div class="f"><label for="resp">Nome do responsável</label><input id="resp"></div>
+    <div class="f"><label for="par">Parentesco</label><select id="par"><option>Mãe</option><option>Pai</option><option>Avó</option><option>Avô</option><option>Tio(a)</option><option>Outro</option></select></div>
+    <div class="f"><label for="tel">WhatsApp</label><input id="tel" type="tel" inputmode="tel" placeholder="(11) 90000-0000"></div>
+   </div></div>
+   <div class="sec"><h2>Escola e saúde</h2><div class="fields">
+    <div class="f"><label for="escola">Escola onde estuda</label><input id="escola"></div>
+    <div class="f"><label for="serie">Série / ano</label><input id="serie"></div>
+    <div class="f wide"><label for="saude">Observações de saúde (alergias, restrições)</label><textarea id="saude"></textarea></div>
+   </div></div>
+   <div class="sec"><h2>Autorizações (LGPD)</h2>
+    <label class="chk"><input type="checkbox" id="lgpd">Termo de consentimento assinado pelo responsável</label>
+    <label class="chk"><input type="checkbox" id="img">Autoriza uso de imagem em fotos e redes sociais</label>
+   </div>
+   <div class="err" id="ferr" role="alert"></div>
+   <div class="acts"><button type="button" class="btn" id="cancel">Cancelar</button><button class="btn pri" type="submit">Salvar aluno</button></div>
+  </form>
+ </section>
+
+ <section class="view" id="v-turmas">
+  <div class="head"><div><h1>Turmas</h1><p>Lista de presença pelo celular, na hora da aula. <span class="tag f2">Fase 2</span></p></div></div>
+  <div class="turmas" id="turmas"></div>
+ </section>
+
+ <section class="view" id="v-exames">
+  <div class="head"><div><h1>Exame de faixa</h1><p>Alunos ativos com 6 meses ou mais na faixa atual. <span class="tag f2">Fase 2</span></p></div>
+   <button class="btn pri" id="aprov" type="button">Registrar aprovação</button></div>
+  <div class="filters"><select id="eN" aria-label="Núcleo"></select></div>
+  <div class="list" id="exLista"></div>
+ </section>
+</main>
+</div>
+
+<div class="ov" id="chamada"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="chT">
+ <h2 id="chT"></h2><p class="sub" id="chS"></p><div id="chL"></div>
+ <div class="acts" style="margin-top:14px"><button class="btn" type="button" id="chX">Fechar</button><button class="btn pri" type="button" id="chOk">Salvar chamada</button></div>
+</div></div>
+
+<div class="ov on" id="login"><form class="dlg" id="lgf">
+ <svg width="72" height="72"><use href="#logo"/></svg>
+ <h1 style="margin-top:10px">Suricates</h1><p class="sub">Cadastro de alunos da associação</p>
+ <div class="f"><label for="lu">E-mail</label><input id="lu" type="email" value="diretoria@exemplo.org.br" style="width:100%"></div>
+ <div class="f"><label for="lp">Senha</label><input id="lp" type="password" value="prototipo" style="width:100%"></div>
+ <button class="btn pri" style="width:100%;justify-content:center;margin-top:18px" type="submit">Entrar</button>
+ <p class="sub" style="margin-top:14px">Protótipo de demonstração. Basta tocar em Entrar.</p>
+</form></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=new Date();today.setHours(0,0,0,0);
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const fmt=s=>s?pd(s).toLocaleDateString('pt-BR'):'—';
+const age=s=>{const b=pd(s);let a=today.getFullYear()-b.getFullYear();if(today.getMonth()<b.getMonth()||(today.getMonth()==b.getMonth()&&today.getDate()<b.getDate()))a--;return a};
+const months=s=>{const d=pd(s);return(today.getFullYear()-d.getFullYear())*12+today.getMonth()-d.getMonth()-(today.getDate()<d.getDate()?1:0)};
+const addM=(s,m)=>{const d=pd(s);d.setMonth(d.getMonth()+m);return iso(d)};
+const tempo=m=>m<1?'menos de 1 mês':m<12?`${m} ${m==1?'mês':'meses'}`:`${Math.floor(m/12)} ano${m>=24?'s':''}${m%12?` e ${m%12} ${m%12==1?'mês':'meses'}`:''}`;
+const ini=n=>n.split(' ').filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+
+const BELTS=[['Branca','#f4f4f0'],['Branca ponta amarela','#f4f4f0','#f2c200'],['Amarela','#f2c200'],['Amarela ponta verde','#f2c200','#1f9d4c'],['Verde','#1f9d4c'],['Verde ponta azul','#1f9d4c','#1d4fd6'],['Azul','#1d4fd6'],['Azul ponta vermelha','#1d4fd6','#d0202e'],['Vermelha','#d0202e'],['Vermelha ponta preta','#d0202e','#111'],['Preta 1º Dan','#111']];
+const chip=(f,big)=>{const b=BELTS[f];return `<span class="belt${b[2]?' tip':''}${big?' big':''}" style="--c:${b[1]};--t:${b[2]||b[1]}" title="${b[0]}"></span>`};
+const NUC=[{id:'sede',n:'Sede da associação'},{id:'esA',n:'E.M. Monteiro Lobato'},{id:'esB',n:'E.E. Cecília Meireles'}];
+const TUR=[{id:'t1',n:'Kids 6 a 9 anos',nuc:'sede',dias:'Ter e Qui, 17h30',prof:'Prof.ª Juliana Rocha'},{id:'t2',n:'Juvenil 10 a 15 anos',nuc:'sede',dias:'Ter e Qui, 18h30',prof:'Prof. Ricardo Alves'},{id:'t3',n:'Adulto',nuc:'sede',dias:'Seg, Qua e Sex, 20h',prof:'Prof. Ricardo Alves'},{id:'t4',n:'Projeto escola, manhã',nuc:'esA',dias:'Qua, 9h',prof:'Prof. Marcos Lima'},{id:'t5',n:'Projeto escola, tarde',nuc:'esB',dias:'Sex, 14h',prof:'Prof. Marcos Lima'}];
+const tur=id=>TUR.find(t=>t.id==id),nuc=id=>NUC.find(n=>n.id==id);
+const RAW=[
+['Ana Clara Souza','F','2018-12-14','t1',1,'2026-03-10','Patrícia Souza','Mãe','E.M. Monteiro Lobato','2º ano',1,'Alergia a amendoim',1],
+['Pedro Henrique Lima','M','2017-05-02','t1',2,'2026-05-20','Carlos Lima','Pai','Colégio Santa Rita','3º ano',1,'',1],
+['Miguel Santos','M','2019-08-21','t1',0,'2026-08-01','Renata Santos','Mãe','E.M. Monteiro Lobato','1º ano',1,'',0],
+['Helena Martins','F','2018-02-11','t1',2,'2025-11-15','Juliana Martins','Mãe','Escola Pequeno Príncipe','2º ano',1,'Asma leve, usa bombinha',1],
+['Davi Oliveira','M','2016-12-03','t2',4,'2025-12-01','Marcos Oliveira','Pai','E.E. Cecília Meireles','4º ano',1,'',1],
+['Laura Ferreira','F','2013-07-19','t2',6,'2026-02-14','Sandra Ferreira','Mãe','Colégio Santa Rita','8º ano',1,'',1],
+['Gabriel Costa','M','2012-10-30','t2',7,'2025-09-20','Eduardo Costa','Pai','E.E. Cecília Meireles','9º ano',1,'',1],
+['Beatriz Almeida','F','2014-04-08','t2',3,'2026-06-10','Luciana Almeida','Mãe','E.M. Monteiro Lobato','7º ano',1,'',0],
+['Rafael Pereira','M','2011-12-22','t2',8,'2025-06-12','Fernanda Pereira','Mãe','E.E. Cecília Meireles','1º ano EM',1,'',1],
+['João Vitor Ribeiro','M','2015-09-15','t4',1,'2026-04-02','Adriana Ribeiro','Avó','E.M. Monteiro Lobato','6º ano',1,'',1],
+['Isabela Carvalho','F','2015-01-27','t4',2,'2025-10-10','Tiago Carvalho','Pai','E.M. Monteiro Lobato','6º ano',1,'',1],
+['Lucas Gomes','M','2016-06-05','t4',0,'2026-09-01','Camila Gomes','Mãe','E.M. Monteiro Lobato','5º ano',0,'',0],
+['Sophia Rodrigues','F','2014-11-18','t5',3,'2025-12-05','Rodrigo Rodrigues','Pai','E.E. Cecília Meireles','7º ano',1,'',1],
+['Enzo Barbosa','M','2013-12-09','t5',4,'2026-07-15','Vanessa Barbosa','Mãe','E.E. Cecília Meireles','8º ano',1,'',1],
+['Valentina Rocha','F','2015-03-03','t5',1,'2026-01-20','Marcelo Rocha','Pai','E.E. Cecília Meireles','6º ano',0,'',0],
+['Arthur Mendes','M','2014-08-25','t5',2,'2025-08-30','Paula Mendes','Mãe','E.E. Cecília Meireles','7º ano',1,'',1,'Trancado'],
+['Carlos Eduardo Nunes','M','1988-03-14','t3',10,'2022-11-20','','','','',1,'',1],
+['Mariana Teixeira','F','1995-12-27','t3',8,'2025-05-18','','','','',1,'',1],
+['Felipe Araújo','M','2001-07-07','t3',5,'2026-03-01','','','','',1,'Cirurgia no joelho em 2024',1],
+['Camila Duarte','F','1992-09-12','t3',6,'2025-07-22','','','','',1,'',1],
+['Roberto Silva','M','1979-01-30','t3',9,'2024-12-10','','','','',1,'Hipertensão controlada',0],
+['Thiago Moura','M','2004-04-16','t3',2,'2026-06-28','','','','',1,'',1,'Inativo']];
+let AL=RAW.map((r,i)=>{const a={id:i+1,nome:r[0],sexo:r[1],nasc:r[2],turma:r[3],faixa:r[4],desde:r[5],resp:r[6],par:r[7],escola:r[8],serie:r[9],lgpd:!!r[10],saude:r[11],img:!!r[12],status:r[13]||'Ativo',tel:`(11) 95555-${String(1000+i*137).slice(-4)}`};a.hist=[];for(let k=a.faixa;k>=0;k--)a.hist.push({f:k,d:addM(a.desde,-(a.faixa-k)*8)});return a});
+let nextId=AL.length+1,cur='inicio',editId=null,fichaId=null;
+
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2800)};
+const ativos=()=>AL.filter(a=>a.status=='Ativo');
+const aptos=()=>ativos().filter(a=>a.faixa<10&&months(a.desde)>=6);
+const barRows=(rows)=>{const mx=Math.max(1,...rows.map(r=>r[2]));return rows.map(r=>`<span class="lbl">${r[0]}${r[1]}</span><span><span class="bar" style="display:block;width:${r[2]/mx*100}%;${r[3]||''}"></span></span><span class="n">${r[2]}</span>`).join('')};
+const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+
+function inicio(){
+ $('#hoje').textContent=today.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const at=ativos();
+ $('#kpis').innerHTML=[[at.length,'alunos ativos'],[at.filter(a=>age(a.nasc)<18).length,'crianças e jovens'],[TUR.length,'turmas em '+NUC.length+' núcleos'],[aptos().length,'aptos a exame']].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
+ $('#porFaixa').innerHTML=barRows(BELTS.map((b,i)=>[chip(i),`<span class="sub">${b[0].replace(' ponta ',' p. ')}</span>`,at.filter(a=>a.faixa==i).length,`background:${b[1]=='#f4f4f0'?'#cfcfc8':b[1]}`]).filter(r=>r[2]));
+ $('#porNucleo').innerHTML=barRows(NUC.map(n=>['',esc(n.n),at.filter(a=>tur(a.turma).nuc==n.id).length,'background:var(--red)']));
+ const m=today.getMonth();$('#anivT').textContent='Aniversariantes de '+MES[m];
+ const an=AL.filter(a=>a.status=='Ativo'&&pd(a.nasc).getMonth()==m).sort((x,y)=>pd(x.nasc).getDate()-pd(y.nasc).getDate());
+ $('#aniv').innerHTML=an.map(a=>`<li><span>${esc(a.nome)}</span><span class="r">dia ${pd(a.nasc).getDate()}, faz ${today.getFullYear()-pd(a.nasc).getFullYear()} anos</span></li>`).join('')||'<li class="sub">Nenhum este mês.</li>';
+ const p=[...AL.filter(a=>!a.lgpd&&a.status=='Ativo').map(a=>[a,'Termo LGPD não assinado']),...AL.filter(a=>a.status=='Trancado').map(a=>[a,'Matrícula trancada'])];
+ $('#pend').innerHTML=p.map(([a,t])=>`<li><a href="#alunos" data-ficha="${a.id}" style="color:inherit">${esc(a.nome)}</a><span class="tag warn">${t}</span></li>`).join('')||'<li class="sub">Nada pendente.</li>';
+}
+function opts(sel,first,items){$(sel).innerHTML=(first?`<option value="">${first}</option>`:'')+items.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join('')}
+opts('#fN','Todos os núcleos',NUC.map(n=>[n.id,n.n]));opts('#eN','Todos os núcleos',NUC.map(n=>[n.id,n.n]));
+opts('#fF','Todas as faixas',BELTS.map((b,i)=>[i,b[0]]));opts('#faixa','',BELTS.map((b,i)=>[i,b[0]]));
+$('#turma').innerHTML='<option value="">Escolha a turma</option>'+NUC.map(n=>`<optgroup label="${esc(n.n)}">${TUR.filter(t=>t.nuc==n.id).map(t=>`<option value="${t.id}">${esc(t.n)} (${esc(t.dias)})</option>`).join('')}</optgroup>`).join('');
+
+function filtrados(){const q=$('#q').value.trim().toLowerCase(),n=$('#fN').value,f=$('#fF').value,s=$('#fS').value;
+ return AL.filter(a=>(!q||(a.nome+' '+a.resp).toLowerCase().includes(q))&&(!n||tur(a.turma).nuc==n)&&(f===''||a.faixa==f)&&(!s||a.status==s)).sort((x,y)=>x.nome.localeCompare(y.nome))}
+function alunos(){const l=filtrados();
+ $('#cnt').textContent=`${l.length} aluno${l.length==1?'':'s'} encontrado${l.length==1?'':'s'}`;
+ $('#lista').innerHTML=l.map(a=>`<button class="row" type="button" data-ficha="${a.id}"><span class="av">${esc(ini(a.nome))}</span><span><span class="nm">${esc(a.nome)}</span><br><span class="sub">${age(a.nasc)} anos · ${esc(tur(a.turma).n)}</span></span><span class="rt">${a.status!='Ativo'?`<span class="tag warn">${a.status}</span>`:''}${chip(a.faixa)}<span class="bn sub">${BELTS[a.faixa][0]}</span></span></button>`).join('')||'<div class="empty">Nenhum aluno com esses filtros.</div>'}
+['#q','#fN','#fF','#fS'].forEach(s=>$(s).addEventListener('input',alunos));
+$('#exp').addEventListener('click',()=>toast('No sistema real, baixa a lista filtrada como planilha Excel.'));
+
+function ficha(id){const a=AL.find(x=>x.id==id);if(!a)return go('alunos');fichaId=id;const t=tur(a.turma),m=months(a.desde),menor=age(a.nasc)<18;
+ $('#v-ficha').innerHTML=`<div class="head"><button class="btn" type="button" data-go="alunos">← Voltar para a lista</button><button class="btn pri" type="button" id="edit">Editar cadastro</button></div>
+ <div class="prof"><span class="av">${esc(ini(a.nome))}</span><div class="bx"><h1>${esc(a.nome)}</h1><p class="sub" style="margin:6px 0 0">${age(a.nasc)} anos · nascido${a.sexo=='F'?'a':''} em ${fmt(a.nasc)} · <span class="tag${a.status!='Ativo'?' warn':''}">${a.status}</span></p></div>
+ <div style="display:flex;align-items:center;gap:12px">${chip(a.faixa,1)}<div><b>${BELTS[a.faixa][0]}</b><br><span class="sub">há ${tempo(m)}</span></div></div></div>
+ <div class="grid2">
+  <div class="card"><h2>Matrícula</h2><dl><dt>Turma</dt><dd>${esc(t.n)}</dd><dt>Núcleo</dt><dd>${esc(nuc(t.nuc).n)}</dd><dt>Horário</dt><dd>${esc(t.dias)}</dd><dt>Professor</dt><dd>${esc(t.prof)}</dd><dt>Ingresso</dt><dd>${fmt(a.hist[a.hist.length-1].d)}</dd></dl></div>
+  <div class="card"><h2>${menor?'Responsável':'Contato'}</h2><dl>${menor?`<dt>Nome</dt><dd>${esc(a.resp)||'—'}</dd><dt>Parentesco</dt><dd>${esc(a.par)||'—'}</dd>`:''}<dt>WhatsApp</dt><dd>${esc(a.tel)||'—'}</dd>${a.escola?`<dt>Escola</dt><dd>${esc(a.escola)}</dd><dt>Série</dt><dd>${esc(a.serie)||'—'}</dd>`:''}</dl></div>
+  <div class="card"><h2>Histórico de graduações</h2><ul class="tl">${a.hist.map(h=>`<li>${chip(h.f)}<span>${BELTS[h.f][0]}</span><span class="sub">${fmt(h.d)}</span></li>`).join('')}</ul></div>
+  <div class="card"><h2>Saúde e autorizações</h2><dl><dt>Saúde</dt><dd>${esc(a.saude)||'Nada informado'}</dd><dt>Termo LGPD</dt><dd>${a.lgpd?'Assinado':'<span class="tag warn">Pendente</span>'}</dd><dt>Uso de imagem</dt><dd>${a.img?'Autorizado':'Não autorizado'}</dd></dl></div>
+ </div>`;
+ $('#edit').addEventListener('click',()=>{editId=id;show('novo');preenche(a)});show('ficha');}
+
+const F=['nome','nasc','sexo','turma','faixa','desde','resp','par','tel','escola','serie','saude'];
+function preenche(a){$('#formT').textContent=a?'Editar cadastro':'Novo aluno';$('#ferr').textContent='';
+ F.forEach(k=>$('#'+k).value=a?a[k]:'');$('#sit').value=a?a.status:'Ativo';$('#lgpd').checked=a?a.lgpd:false;$('#img').checked=a?a.img:false;
+ if(!a){$('#sexo').value='F';$('#faixa').value='0';$('#par').value='Mãe';$('#desde').value=iso(today)}}
+$('#frm').addEventListener('submit',e=>{e.preventDefault();const v={};F.forEach(k=>v[k]=$('#'+k).value.trim());
+ const er=[];if(!v.nome)er.push('nome');if(!v.nasc)er.push('data de nascimento');if(!v.turma)er.push('turma');
+ if(v.nasc&&age(v.nasc)<18&&!v.resp)er.push('responsável (aluno menor de idade)');
+ if(er.length){$('#ferr').textContent='Preencha: '+er.join(', ')+'.';return}
+ v.faixa=+v.faixa;v.desde=v.desde||iso(today);v.status=$('#sit').value;v.lgpd=$('#lgpd').checked;v.img=$('#img').checked;
+ let a=AL.find(x=>x.id==editId);
+ if(a){if(v.faixa!=a.faixa)a.hist.unshift({f:v.faixa,d:v.desde});Object.assign(a,v)}else{a={id:nextId++,...v,hist:[{f:v.faixa,d:v.desde}]};AL.push(a)}
+ toast(editId?'Cadastro atualizado.':'Aluno cadastrado.');editId=null;ficha(a.id)});
+$('#cancel').addEventListener('click',()=>{editId?ficha(editId):go('alunos');editId=null});
+
+function turmas(){$('#turmas').innerHTML=TUR.map(t=>{const l=ativos().filter(a=>a.turma==t.id);return `<div class="card turma"><h2>${esc(t.n)}</h2><p>${esc(nuc(t.nuc).n)}</p><p>${esc(t.dias)} · ${esc(t.prof)}</p><div class="belts">${l.map(a=>chip(a.faixa)).join('')}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${l.length} alunos ativos</b><button class="btn" type="button" data-ch="${t.id}">Fazer chamada</button></div></div>`}).join('')}
+let pres={};
+function chamada(id){const t=tur(id),l=ativos().filter(a=>a.turma==id);pres={};l.forEach(a=>pres[a.id]=true);
+ $('#chT').textContent='Chamada: '+t.n;$('#chS').textContent=today.toLocaleDateString('pt-BR')+' · '+t.dias;
+ const r=()=>{$('#chL').innerHTML=l.map(a=>`<div class="att"><span>${esc(a.nome)}</span><button type="button" class="tog${pres[a.id]?' p':''}" data-p="${a.id}">${pres[a.id]?'Presente':'Falta'}</button></div>`).join('')};
+ r();$('#chL').onclick=e=>{const b=e.target.closest('[data-p]');if(b){pres[b.dataset.p]=!pres[b.dataset.p];r()}};$('#chamada').classList.add('on');$('#chOk').focus()}
+$('#chX').addEventListener('click',()=>$('#chamada').classList.remove('on'));
+$('#chOk').addEventListener('click',()=>{const n=Object.values(pres).filter(Boolean).length,f=Object.values(pres).length-n;$('#chamada').classList.remove('on');toast(`Chamada salva: ${n} presentes, ${f} falta${f==1?'':'s'}.`)});
+
+function exames(){const n=$('#eN').value,l=aptos().filter(a=>!n||tur(a.turma).nuc==n).sort((x,y)=>months(y.desde)-months(x.desde));
+ $('#exLista').innerHTML=l.map(a=>`<label class="ex"><input type="checkbox" value="${a.id}"><span><span class="nm">${esc(a.nome)}</span><br><span class="sub">${esc(tur(a.turma).n)} · há ${tempo(months(a.desde))} na faixa</span></span><span class="to">${chip(a.faixa)}→${chip(a.faixa+1)}</span></label>`).join('')||'<div class="empty">Nenhum aluno apto no momento.</div>'}
+$('#eN').addEventListener('input',exames);
+$('#aprov').addEventListener('click',()=>{const ids=[...document.querySelectorAll('#exLista input:checked')].map(i=>+i.value);
+ if(!ids.length)return toast('Marque os alunos aprovados primeiro.');
+ ids.forEach(id=>{const a=AL.find(x=>x.id==id);a.faixa++;a.desde=iso(today);a.hist.unshift({f:a.faixa,d:a.desde})});
+ toast(`${ids.length} aluno${ids.length==1?' promovido':'s promovidos'} para a próxima faixa.`);exames()});
+
+const VIEWS={inicio,alunos,novo:()=>{},turmas,exames};
+function show(v){cur=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id=='v-'+v));
+ const nv=v=='ficha'?'alunos':v;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v==nv));if(VIEWS[v])VIEWS[v]();window.scrollTo(0,0)}
+function go(v){if(v=='novo'&&!editId)preenche(null);if(location.hash!='#'+v)history.replaceState(null,'','#'+v);show(v)}
+const route=()=>{const h=location.hash.slice(1);if(h=='novo')editId=null;go(VIEWS[h]?h:'inicio')};
+window.addEventListener('hashchange',route);
+document.addEventListener('click',e=>{const f=e.target.closest('[data-ficha]');if(f){e.preventDefault();ficha(+f.dataset.ficha);return}
+ const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+ const c=e.target.closest('[data-ch]');if(c){chamada(c.dataset.ch);return}
+ const a=e.target.closest('a[href^="#"]');if(a&&a.getAttribute('href')=='#'+cur&&cur!='novo'){e.preventDefault();show(cur)}
+ if(a&&a.getAttribute('href')=='#novo'){editId=null;preenche(null);if(cur=='novo')e.preventDefault()}});
+$('#lgf').addEventListener('submit',e=>{e.preventDefault();$('#login').classList.remove('on');toast('Bem-vindo! Este é um protótipo com dados fictícios.')});
+route();
+}
+</script>
+</body>
+</html>

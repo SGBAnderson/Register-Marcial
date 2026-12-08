@@ -1,7 +1,59 @@
-# Register-Marcial
+# Register-Marcial · Projeto Suricates
 
+**Um sistema simples para a associação cadastrar e acompanhar todos os seus alunos de Taekwondo, acessível pelo celular ou pelo computador, de qualquer lugar.**
 
-O Registro Marcial será um aplicativo para simplificar a rotina de academias de artes Marciais facilita a gestão de alunos, turmas e professores. 
+👉 **Veja como vai ficar:** [abrir o protótipo](https://sgbanderson.github.io/Register-Marcial/)
+(é só tocar em "Entrar"; todos os nomes e dados são fictícios e nada fica salvo)
 
+---
 
-A ideia é ele ser uma ferramenta eficiente e fácil de usar.
+## O problema que ele resolve
+
+Hoje as informações dos alunos ficam espalhadas: em planilhas, cadernos, grupos de WhatsApp e na memória de cada professor. Quando a diretoria precisa saber quantos alunos existem, quem está em qual faixa, ou o telefone do responsável de uma criança, a resposta demora ou não existe.
+
+O sistema junta **tudo em um só lugar**, sempre atualizado e disponível para quem tem permissão.
+
+## O que o sistema vai fazer
+
+**Cadastro de alunos**
+- Ficha de cada aluno (crianças, jovens e adultos): nome, idade (calculada sozinha pela data de nascimento), faixa, turma, núcleo, escola onde estuda.
+- Dados do responsável, com WhatsApp, para os menores de idade.
+- Observações de saúde importantes (alergias, restrições).
+- Situação do aluno: ativo, trancado ou inativo.
+
+**Faixas e graduações**
+- Faixa atual de cada aluno e o **histórico completo** de trocas de faixa, com datas.
+- Lista automática de quem já tem tempo suficiente para o próximo exame.
+
+**Turmas e núcleos**
+- Organização por local (sede e escolas atendidas), turma, horário e professor.
+
+**Busca e relatórios**
+- Encontrar qualquer aluno em segundos, filtrando por nome, núcleo, faixa ou situação.
+- Painel com números da associação: total de alunos, alunos por faixa, por núcleo, aniversariantes do mês.
+- Exportar listas para Excel, o que ajuda na prestação de contas a prefeitura, escolas, patrocinadores e editais.
+
+**Segurança e privacidade (LGPD)**
+- Acesso com login e senha.
+- Cada professor vê apenas os alunos das suas turmas; a diretoria vê tudo.
+- Controle dos termos de consentimento dos pais e da autorização de uso de imagem, exigidos por lei para crianças.
+
+## O que será entregue, em etapas
+
+| Etapa | Entrega |
+|---|---|
+| **1. Essencial** | Login, cadastro completo de alunos, responsáveis, turmas e núcleos, faixas com histórico, busca, filtros, exportação para Excel e importação das planilhas atuais. |
+| **2. Dia a dia** | Chamada de presença pelo celular durante a aula, exames de faixa, aniversariantes e relatórios. |
+| **3. Extras** (se fizer sentido) | Ficha de inscrição online para os pais, carteirinha digital do aluno, controle de contribuições. |
+
+## Quanto custa para a associação
+
+A ideia é **custo zero por mês**: o sistema usa serviços gratuitos na internet, suficientes para alguns milhares de alunos. O único gasto opcional é um endereço próprio (por exemplo `suricates.org.br`), de cerca de R$ 40 por ano.
+
+## Funciona em quais aparelhos?
+
+Em qualquer celular, tablet ou computador com internet, pelo navegador. Também pode ser "instalado" na tela inicial do celular, como um aplicativo.
+
+---
+
+*Projeto em fase de planejamento. O protótipo serve para a diretoria opinar sobre telas e campos antes do desenvolvimento.*
