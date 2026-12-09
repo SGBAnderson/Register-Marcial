@@ -181,7 +181,6 @@ main{padding-bottom:100px}
  <div class="brand"><svg width="44" height="44"><use href="#logo"/></svg><div><b>Suricates</b><small>Associação de Taekwondo</small></div></div>
  <a href="#inicio" data-v="inicio"><svg><use href="#i-home"/></svg>Início</a>
  <a href="#alunos" data-v="alunos"><svg><use href="#i-users"/></svg>Alunos</a>
- <a href="#novo" data-v="novo"><svg><use href="#i-plus"/></svg>Novo aluno</a>
  <a href="#turmas" data-v="turmas"><svg><use href="#i-cal"/></svg>Turmas</a>
  <a href="#exames" data-v="exames"><svg><use href="#i-belt"/></svg>Exames</a>
  <a href="#config" data-v="config" class="cfg"><svg><use href="#i-gear"/></svg>Configurações</a>
@@ -189,7 +188,7 @@ main{padding-bottom:100px}
 </nav>
 <main>
  <section class="view" id="v-inicio">
-  <div class="head"><div><h1>Painel da associação</h1><p id="hoje"></p></div><a class="btn pri" href="#novo"><svg><use href="#i-plus"/></svg>Novo aluno</a></div>
+  <div class="head"><div><h1>Painel da associação</h1><p id="hoje"></p></div></div>
   <div class="kpis" id="kpis"></div>
   <div class="grid2">
    <div class="card"><h2>Alunos ativos por faixa</h2><div class="bars" id="porFaixa"></div></div>
@@ -493,7 +492,7 @@ $('#eX').addEventListener('click',()=>$('#ed').classList.remove('on'));
 $('#cAdd').addEventListener('click',()=>openEd(null));
 const VIEWS={inicio,alunos,novo:()=>{},turmas,exames,config};
 function show(v){cur=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id=='v-'+v));
- const nv=v=='ficha'?'alunos':v=='hist'?'turmas':v;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v==nv));if(VIEWS[v])VIEWS[v]();window.scrollTo(0,0)}
+ const nv=v=='ficha'||v=='novo'?'alunos':v=='hist'?'turmas':v;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v==nv));if(VIEWS[v])VIEWS[v]();window.scrollTo(0,0)}
 function go(v){if(v=='novo'&&!editId)preenche(null);if(location.hash!='#'+v)history.replaceState(null,'','#'+v);show(v)}
 const route=()=>{const h=location.hash.slice(1);if(h=='novo')editId=null;go(VIEWS[h]?h:'inicio')};
 window.addEventListener('hashchange',route);
