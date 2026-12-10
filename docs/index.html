@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Suricates Cadastro Protótipo</title>
-<meta name="claude:search" content="Protótipo clicável de um sistema de cadastro de alunos de Taekwondo, com painel, configurações de núcleos, turmas, usuários e faixas, lista de alunos com faixas coloridas, ficha do aluno, formulário de cadastro, turmas com chamada e histórico de frequência, e exames de faixa. Funciona no celular e no computador, com barra lateral preta e faixas como cor principal. Parecido com um sistema de gestão de academia ou escola de artes marciais.">
+<meta name="claude:search" content="Protótipo clicável de um sistema de cadastro de alunos de Taekwondo, com painel, configurações de núcleos, turmas, usuários e faixas, lista de alunos por turma, lista de alunos com faixas coloridas, ficha do aluno, formulário de cadastro, turmas com chamada e histórico de frequência, e exames de faixa. Funciona no celular e no computador, com barra lateral preta e faixas como cor principal. Parecido com um sistema de gestão de academia ou escola de artes marciais.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
@@ -143,6 +143,9 @@ form .sec h2{font-size:20px;margin-bottom:12px}
 .day input{width:18px;height:18px;min-height:0}
 .day:has(input:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #eF{width:min(600px,100%)}
+.tb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.tb .btn{justify-content:center;padding:0 10px}
+.tb .pri{grid-column:1/-1}
 .view{display:none}.view.on{display:block}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 @media(max-width:899px){
@@ -267,6 +270,11 @@ main{padding-bottom:100px}
 </main>
 </div>
 
+<div class="ov" id="alT"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="atT" style="width:min(680px,100%)">
+ <h2 id="atT"></h2><p class="sub" id="atS" style="margin:6px 0 12px"></p><div class="list" id="atL"></div>
+ <div class="acts" style="margin-top:14px"><button class="btn" type="button" id="atX">Fechar</button></div>
+</div></div>
+
 <div class="ov" id="chamada"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="chT">
  <h2 id="chT"></h2><p class="sub" id="chS"></p><div id="chL"></div>
  <div class="acts" style="margin-top:14px"><button class="btn" type="button" id="chX">Fechar</button><button class="btn pri" type="button" id="chOk">Salvar chamada</button></div>
@@ -307,7 +315,7 @@ const NUC=[{id:'sede',n:'Sede da associação',tipo:'Sede',end:'Rua das Palmeira
 const USR=[{id:'u1',n:'Diretoria da associação',email:'diretoria@exemplo.org.br',tel:'(11) 95555-0100',perfil:'Administrador',ativo:true},{id:'u2',n:'Prof. Ricardo Alves',email:'ricardo@exemplo.org.br',tel:'(11) 95555-0111',perfil:'Administrador',ativo:true},{id:'u3',n:'Prof.ª Juliana Rocha',email:'juliana@exemplo.org.br',tel:'(11) 95555-0122',perfil:'Professor',ativo:true},{id:'u4',n:'Prof. Marcos Lima',email:'marcos@exemplo.org.br',tel:'(11) 95555-0133',perfil:'Professor',ativo:true}];
 const usr=id=>USR.find(u=>u.id==id),profN=t=>usr(t.pid)?.n||'Sem professor';
 const DN=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
-const diasTxt=t=>{const d=[...t.wd].sort().map(i=>DN[i]);return (d.length>1?d.slice(0,-1).join(', ')+' e '+d[d.length-1]:d[0]||'')+', '+String(t.hora).replace(':','h').replace(/h00$/,'h')};
+const diasTxt=t=>{const d=[...t.wd].sort().map(i=>DN[i]);return (d.length>1?d.slice(0,-1).join(', ')+' e '+d[d.length-1]:d[0]||'')+', '+String(t.hora).replace(/^0(?=\d)/,'').replace(':','h').replace(/h00$/,'h')};
 const TUR=[{id:'t1',n:'Kids 6 a 9 anos',nuc:'sede',wd:[2,4],hora:'17:30',idade:'6 a 9 anos',pid:'u3',ativo:true},{id:'t2',n:'Juvenil 10 a 15 anos',nuc:'sede',wd:[2,4],hora:'18:30',idade:'10 a 15 anos',pid:'u2',ativo:true},{id:'t3',n:'Adulto',nuc:'sede',wd:[1,3,5],hora:'20:00',idade:'16 anos ou mais',pid:'u2',ativo:true},{id:'t4',n:'Projeto escola, manhã',nuc:'esA',wd:[3],hora:'09:00',idade:'Alunos da escola',pid:'u4',ativo:true},{id:'t5',n:'Projeto escola, tarde',nuc:'esB',wd:[5],hora:'14:00',idade:'Alunos da escola',pid:'u4',ativo:true}];TUR.forEach(t=>t.dias=diasTxt(t));
 BELTS.forEach((b,i)=>b[3]=i==9?12:6);
 const tur=id=>TUR.find(t=>t.id==id),nuc=id=>NUC.find(n=>n.id==id);
@@ -401,12 +409,12 @@ $('#frm').addEventListener('submit',e=>{e.preventDefault();const v={};F.forEach(
  v.faixa=+v.faixa;v.desde=v.desde||iso(today);v.status=$('#sit').value;v.lgpd=$('#lgpd').checked;v.img=$('#img').checked;
  let a=AL.find(x=>x.id==editId);
  if(a){if(v.faixa!=a.faixa)a.hist.unshift({f:v.faixa,d:v.desde});Object.assign(a,v)}else{a={id:nextId++,...v,hist:[{f:v.faixa,d:v.desde}]};AL.push(a)}
- toast(editId?'Cadastro atualizado.':'Aluno cadastrado.');const back=editId&&editFrom=='alunos';editId=null;back?go('alunos'):ficha(a.id)});
-$('#cancel').addEventListener('click',()=>{const id=editId;editId=null;id&&editFrom=='ficha'?ficha(id):go('alunos')});
+ toast(editId?'Cadastro atualizado.':'Aluno cadastrado.');const back=editId&&editFrom!='ficha'?editFrom:null;editId=null;back?go(back):ficha(a.id)});
+$('#cancel').addEventListener('click',()=>{const id=editId;editId=null;id&&editFrom=='ficha'?ficha(id):go(id?editFrom:'alunos')});
 let editFrom='ficha';
 function editAl(id,from){const a=AL.find(x=>x.id==id);if(!a)return;editFrom=from;editId=id;show('novo');preenche(a)}
 
-function turmas(){$('#turmas').innerHTML=TUR.filter(t=>t.ativo).map(t=>{const l=ativos().filter(a=>a.turma==t.id);return `<div class="card turma"><h2>${esc(t.n)}</h2><p>${esc(nuc(t.nuc).n)}</p><p>${esc(t.dias)} · ${esc(profN(t))}</p><div class="belts">${l.map(a=>chip(a.faixa)).join('')}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${l.length} alunos ativos</b><span class="sub">${CH[t.id].filter(c=>c.d.slice(0,7)==iso(today).slice(0,7)).length} aulas este mês</span></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn pri" type="button" data-ch="${t.id}">Fazer chamada</button><button class="btn" type="button" data-hist="${t.id}">Ver histórico</button></div></div>`}).join('')}
+function turmas(){$('#turmas').innerHTML=TUR.filter(t=>t.ativo).map(t=>{const l=ativos().filter(a=>a.turma==t.id);return `<div class="card turma"><h2>${esc(t.n)}</h2><p>${esc(nuc(t.nuc).n)}</p><p>${esc(t.dias)} · ${esc(profN(t))}</p><div class="belts">${l.map(a=>chip(a.faixa)).join('')}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${l.length} alunos ativos</b><span class="sub">${(k=>k+(k==1?' aula':' aulas'))(CH[t.id].filter(c=>c.d.slice(0,7)==iso(today).slice(0,7)).length)} este mês</span></div><div class="tb"><button class="btn pri" type="button" data-ch="${t.id}">Fazer chamada</button><button class="btn" type="button" data-hist="${t.id}">Ver histórico</button><button class="btn" type="button" data-alt="${t.id}"><svg><use href="#i-users"/></svg>Ver alunos</button></div></div>`}).join('')}
 let hY=today.getFullYear(),hM=today.getMonth();
 function hist(id){const t=tur(id);if(!t)return go('turmas');histId=id;
  const anos=[...new Set(Object.values(CH).flat().map(c=>+c.d.slice(0,4)))].sort((a,b)=>b-a);if(!anos.includes(hY))anos.unshift(hY);
@@ -429,6 +437,11 @@ function hist(id){const t=tur(id);if(!t)return go('turmas');histId=id;
  const mv=k=>{let m=hM+k,y=hY;if(m<0){m=11;y--}if(m>11){m=0;y++}hM=m;hY=y;hist(id)};
  $('#hPrev').addEventListener('click',()=>mv(-1));$('#hNext').addEventListener('click',()=>mv(1));
  $('#hExp').addEventListener('click',()=>toast(`No sistema real, baixa as chamadas da turma ${per} em Excel.`));show('hist')}
+function verAlunos(id){const t=tur(id),l=AL.filter(a=>a.turma==id).sort((x,y)=>(x.status!='Ativo')-(y.status!='Ativo')||x.nome.localeCompare(y.nome)),n=l.filter(a=>a.status=='Ativo').length;
+ $('#atT').textContent='Alunos: '+t.n;$('#atS').textContent=`${nuc(t.nuc).n} · ${t.dias} · ${profN(t)} · ${n} aluno${n==1?'':'s'} ativo${n==1?'':'s'}`;
+ $('#atL').innerHTML=l.map(a=>{const fq=freq(a),menor=age(a.nasc)<18;return `<div class="row"><span class="av">${esc(ini(a.nome))}</span><span><span class="nm">${esc(a.nome)}</span><br><span class="sub">${age(a.nasc)} anos${menor&&a.resp?` · resp.: ${esc(a.resp)}, <span style="white-space:nowrap">${esc(a.tel)}</span>`:` · <span style="white-space:nowrap">${esc(a.tel)}</span>`}</span></span><span class="rt">${a.status!='Ativo'?`<span class="tag warn">${a.status}</span>`:''}${chip(a.faixa)}${fq.t?`<span class="${fq.pc<75?'tag warn':'sub'}">${fq.pc}% freq.</span>`:''}</span><span class="ra"><button class="btn sm" type="button" data-ficha="${a.id}"><svg><use href="#i-eye"/></svg>Ver ficha</button><button class="btn sm" type="button" data-edal="${a.id}" aria-label="Editar ${esc(a.nome)}"><svg><use href="#i-edit"/></svg>Editar</button></span></div>`}).join('')||'<div class="empty">Nenhum aluno nesta turma ainda.</div>';
+ $('#alT').classList.add('on');$('#alT .dlg').scrollTop=0;$('#atX').focus({preventScroll:true})}
+$('#atX').addEventListener('click',()=>$('#alT').classList.remove('on'));
 let pres={};
 function chamada(id){chId=id;const t=tur(id),l=ativos().filter(a=>a.turma==id);pres={};l.forEach(a=>pres[a.id]=true);
  $('#chT').textContent='Chamada: '+t.n;$('#chS').textContent=today.toLocaleDateString('pt-BR')+' · '+t.dias;
@@ -495,11 +508,12 @@ function show(v){cur=v;document.querySelectorAll('.view').forEach(s=>s.classList
 function go(v){if(v=='novo'&&!editId)preenche(null);if(location.hash!='#'+v)history.replaceState(null,'','#'+v);show(v)}
 const route=()=>{const h=location.hash.slice(1);if(h=='novo')editId=null;go(VIEWS[h]?h:'inicio')};
 window.addEventListener('hashchange',route);
-document.addEventListener('click',e=>{const f=e.target.closest('[data-ficha]');if(f){e.preventDefault();ficha(+f.dataset.ficha);return}
+document.addEventListener('click',e=>{const f=e.target.closest('[data-ficha]');if(f){e.preventDefault();$('#alT').classList.remove('on');ficha(+f.dataset.ficha);return}
+ const at=e.target.closest('[data-alt]');if(at){verAlunos(at.dataset.alt);return}
  const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
  const c=e.target.closest('[data-ch]');if(c){chamada(c.dataset.ch);return}
  const hb=e.target.closest('[data-hist]');if(hb){hist(hb.dataset.hist);return}
- const ea=e.target.closest('[data-edal]');if(ea){editAl(+ea.dataset.edal,'alunos');return}
+ const ea=e.target.closest('[data-edal]');if(ea){const o=$('#alT').classList.contains('on');$('#alT').classList.remove('on');editAl(+ea.dataset.edal,o?'turmas':'alunos');return}
  const tb=e.target.closest('[data-tab]');if(tb){cTab=tb.dataset.tab;config();return}
  const eb=e.target.closest('[data-ed]');if(eb){openEd(eb.dataset.ed);return}
  const a=e.target.closest('a[href^="#"]');if(a&&a.getAttribute('href')=='#'+cur&&cur!='novo'){e.preventDefault();show(cur)}
