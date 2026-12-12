@@ -266,6 +266,9 @@ main{padding-bottom:100px}
     <div class="f"><label for="serie">Série / ano</label><input id="serie"></div>
     <div class="f wide"><label for="saude">Observações de saúde (alergias, restrições)</label><textarea id="saude"></textarea></div>
    </div></div>
+   <div class="sec"><h2>Observações</h2><div class="fields">
+    <div class="f wide"><label for="obs">Observações gerais sobre o aluno</label><textarea id="obs" placeholder="Ex.: quem busca o aluno, combinados com a família, comportamento, competições"></textarea></div>
+   </div></div>
    <div class="sec"><h2>Autorizações (LGPD)</h2>
     <label class="chk"><input type="checkbox" id="lgpd">Termo de consentimento assinado pelo responsável</label>
     <label class="chk"><input type="checkbox" id="img">Autoriza uso de imagem em fotos e redes sociais</label>
@@ -377,6 +380,7 @@ const RAW=[
 ['Roberto Silva','M','1979-01-30','t3',9,'2024-12-10','','','','',1,'Hipertensão controlada',0],
 ['Thiago Moura','M','2004-04-16','t3',2,'2026-06-28','','','','',1,'',1,'Inativo']];
 let AL=RAW.map((r,i)=>{const a={id:i+1,nome:r[0],sexo:r[1],nasc:r[2],turma:r[3],faixa:r[4],desde:r[5],resp:r[6],par:r[7],escola:r[8],serie:r[9],lgpd:!!r[10],saude:r[11],img:!!r[12],status:r[13]||'Ativo',tel:`(11) 95555-${String(1000+i*137).slice(-4)}`};a.hist=[];for(let k=a.faixa;k>=0;k--)a.hist.push({f:k,d:addM(a.desde,-(a.faixa-k)*8)});return a});
+Object.assign(AL[0],{obs:'Quem busca é a avó, Dona Lúcia, às terças.'});Object.assign(AL[6],{obs:'Quer competir no estadual do ano que vem.\nTreina também na escola às sextas.'});Object.assign(AL[18],{obs:'Evitar chutes altos até liberação do ortopedista.'});
 let nextId=AL.length+1,cur='inicio',editId=null,fichaId=null,histId=null,chId=null;
 let seed=20261208;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const base={};AL.forEach(a=>base[a.id]=.6+rnd()*.38);
@@ -431,6 +435,7 @@ function ficha(id){const a=AL.find(x=>x.id==id);if(!a||!vis(a))return go('alunos
   <div class="card"><h2>${menor?'Responsável':'Contato'}</h2><dl>${menor?`<dt>Nome</dt><dd>${esc(a.resp)||'—'}</dd><dt>Parentesco</dt><dd>${esc(a.par)||'—'}</dd>`:''}<dt>WhatsApp</dt><dd>${esc(a.tel)||'—'}</dd>${a.escola?`<dt>Escola</dt><dd>${esc(a.escola)}</dd><dt>Série</dt><dd>${esc(a.serie)||'—'}</dd>`:''}</dl></div>
   <div class="card"><h2>Histórico de graduações</h2><ul class="tl">${a.hist.map(h=>`<li>${chip(h.f)}<span>${BELTS[h.f][0]}</span><span class="sub">${fmt(h.d)}</span></li>`).join('')}</ul></div>
   <div class="card"><h2>Saúde e autorizações</h2><dl style="align-items:center"><dt>Saúde</dt><dd>${docB(a,'saude')}</dd><dt>Termo LGPD</dt><dd>${docB(a,'lgpd')}</dd><dt>Uso de imagem</dt><dd>${docB(a,'img')}</dd></dl></div>
+  <div class="card" style="grid-column:1/-1"><h2>Observações</h2>${a.obs?`<p style="margin:0;white-space:pre-line">${esc(a.obs)}</p>`:'<p class="sub" style="margin:0">Nenhuma observação.</p>'}</div>
  </div>`;
  $('#edit').addEventListener('click',()=>editAl(id,'ficha'));$('#fFicha').addEventListener('click',()=>$('#fichaIn').click());show('ficha');}
 
@@ -461,9 +466,9 @@ function verDoc(k){const a=AL.find(x=>x.id==fichaId),d=a?.docs?.[k];if(!d)return
 $('#dvX').addEventListener('click',()=>$('#docV').classList.remove('on'));
 $('#dvTr').addEventListener('click',()=>{docK=dvK;$('#docIn').click()});
 $('#dvRm').addEventListener('click',()=>{const a=AL.find(x=>x.id==fichaId);if(!a?.docs?.[dvK]||!confirm('Remover o documento anexado?'))return;URL.revokeObjectURL(a.docs[dvK].url);delete a.docs[dvK];$('#docV').classList.remove('on');ficha(a.id);toast('Documento removido.')});
-const F=['nome','nasc','sexo','turma','faixa','desde','resp','par','tel','escola','serie','saude'];
+const F=['nome','nasc','sexo','turma','faixa','desde','resp','par','tel','escola','serie','saude','obs'];
 function preenche(a){$('#formT').textContent=a?'Editar cadastro':'Novo aluno';$('#ferr').textContent='';
- F.forEach(k=>$('#'+k).value=a?a[k]:'');$('#sit').value=a?a.status:'Ativo';$('#lgpd').checked=a?a.lgpd:false;$('#img').checked=a?a.img:false;
+ F.forEach(k=>$('#'+k).value=a?a[k]??'':'');$('#sit').value=a?a.status:'Ativo';$('#lgpd').checked=a?a.lgpd:false;$('#img').checked=a?a.img:false;
  fotoTmp=a?.foto||'';fotoPrev();
  if(!a){$('#sexo').value='F';$('#faixa').value='0';$('#par').value='Mãe';$('#desde').value=iso(today)}}
 $('#frm').addEventListener('submit',e=>{e.preventDefault();const v={};F.forEach(k=>v[k]=$('#'+k).value.trim());
