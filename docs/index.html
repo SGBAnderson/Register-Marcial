@@ -160,13 +160,9 @@ form .sec h2{font-size:20px;margin-bottom:12px}
 .foto .ra{justify-content:flex-start;flex-wrap:wrap}
 .foto .btn,.pf .btn{white-space:nowrap;flex:0 0 auto}
 
-.tm{border-top:1px solid var(--line);padding:14px 0 2px;margin-top:14px}
-.tmh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
-.doc{display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:15px}
-.doc svg{width:22px;height:22px;flex:none;color:var(--mute)}
-.doc span{overflow-wrap:anywhere}
-.tm .ra{justify-content:flex-start;flex-wrap:wrap}
-.tm .ra .btn{flex:0 0 auto;white-space:nowrap}
+.btn.xs{min-height:30px;padding:0 9px;font-size:13px;gap:5px;border-radius:8px;font-weight:600}
+.btn.xs svg{width:14px;height:14px}
+.mb{display:inline-flex;flex-wrap:nowrap;gap:6px;margin:3px 0 0 6px;vertical-align:middle}
 #vcBtn{white-space:nowrap;flex:0 0 auto;justify-content:center}
 @media(max-width:600px){#vcBtn{flex:1 0 auto}.head .btn.bk{flex:0 0 auto}#v-ficha .head .btn{white-space:nowrap}}
 .view{display:none}.view.on{display:block}
@@ -429,9 +425,7 @@ function ficha(id){const a=AL.find(x=>x.id==id);if(!a||!vis(a))return go('alunos
   <div class="card"><h2>Matrícula</h2><dl><dt>Turma</dt><dd>${esc(t.n)}</dd><dt>Núcleo</dt><dd>${esc(nuc(t.nuc).n)}</dd><dt>Horário</dt><dd>${esc(t.dias)}</dd><dt>Professor</dt><dd>${esc(profN(t))}</dd><dt>Ingresso</dt><dd>${fmt(a.hist[a.hist.length-1].d)}</dd>${(fq=>fq.t?`<dt>Frequência</dt><dd>${fq.pc<75?`<span class="tag warn">${fq.pc}%</span>`:`<b>${fq.pc}%</b>`} <span class="sub">(${fq.n} de ${fq.t} aulas, últimas 8 semanas)</span></dd>`:'')(freq(a))}</dl></div>
   <div class="card"><h2>${menor?'Responsável':'Contato'}</h2><dl>${menor?`<dt>Nome</dt><dd>${esc(a.resp)||'—'}</dd><dt>Parentesco</dt><dd>${esc(a.par)||'—'}</dd>`:''}<dt>WhatsApp</dt><dd>${esc(a.tel)||'—'}</dd>${a.escola?`<dt>Escola</dt><dd>${esc(a.escola)}</dd><dt>Série</dt><dd>${esc(a.serie)||'—'}</dd>`:''}</dl></div>
   <div class="card"><h2>Histórico de graduações</h2><ul class="tl">${a.hist.map(h=>`<li>${chip(h.f)}<span>${BELTS[h.f][0]}</span><span class="sub">${fmt(h.d)}</span></li>`).join('')}</ul></div>
-  <div class="card"><h2>Saúde e autorizações</h2><dl><dt>Saúde</dt><dd>${esc(a.saude)||'Nada informado'}</dd></dl>${TERMOS.map(([k,n,ok,no])=>{const d=(a.docs||{})[k];return `<div class="tm"><div class="tmh"><b>${n}</b>${a[k]?`<span class="tag">${ok}</span>`:`<span class="tag warn">${no}</span>`}</div>
-  ${d?`<div class="doc"><svg><use href="#i-doc"/></svg><span>${esc(d.nome)}<br><span class="sub">${d.kb} KB · anexado em ${fmt(d.em)}</span></span></div>`:'<p class="sub" style="margin:0 0 10px">Nenhum documento anexado.</p>'}
-  <div class="ra">${d?`<button class="btn sm" type="button" data-vdoc="${k}"><svg><use href="#i-eye"/></svg>Ver documento</button>`:''}<button class="btn sm adm" type="button" data-adoc="${k}"><svg><use href="#i-clip"/></svg>${d?'Trocar documento':'Anexar documento'}</button>${d?`<button class="btn sm adm" type="button" data-rdoc="${k}">Remover</button>`:''}</div></div>`}).join('')}</div>
+  <div class="card"><h2>Saúde e autorizações</h2><dl><dt>Saúde</dt><dd>${esc(a.saude)||'Nada informado'}${docB(a,'saude')}</dd><dt>Termo LGPD</dt><dd>${a.lgpd?'Assinado':'<span class="tag warn">Pendente</span>'}${docB(a,'lgpd')}</dd><dt>Uso de imagem</dt><dd>${a.img?'Autorizado':'Não autorizado'}${docB(a,'img')}</dd></dl></div>
  </div>`;
  $('#edit').addEventListener('click',()=>editAl(id,'ficha'));$('#fFicha').addEventListener('click',()=>$('#fichaIn').click());show('ficha');}
 
@@ -445,7 +439,8 @@ $('#fDel').addEventListener('click',()=>{fotoTmp='';fotoPrev()});
 $('#fIn').addEventListener('change',e=>{lerFoto(e.target.files[0]).then(d=>{fotoTmp=d;fotoPrev()},toast);e.target.value=''});
 $('#nome').addEventListener('input',()=>{if(!fotoTmp)fotoPrev()});
 $('#fichaIn').addEventListener('change',e=>{const a=AL.find(x=>x.id==fichaId);lerFoto(e.target.files[0]).then(d=>{a.foto=d;ficha(a.id);toast('Foto salva na ficha.')},toast);e.target.value=''});
-const TERMOS=[['lgpd','Termo LGPD (consentimento)','Assinado','Pendente'],['img','Termo de uso de imagem','Autorizado','Não autorizado']];
+const DOCN={saude:'documento de saúde',lgpd:'termo LGPD',img:'termo de uso de imagem'};
+const docB=(a,k)=>{const d=(a.docs||{})[k];return `<span class="mb">${d?`<button class="btn xs" type="button" data-vdoc="${k}" title="${esc(d.nome)} · ${d.kb} KB · anexado em ${fmt(d.em)}" aria-label="Ver ${DOCN[k]}: ${esc(d.nome)}"><svg><use href="#i-doc"/></svg>Ver</button><button class="btn xs adm" type="button" data-adoc="${k}" aria-label="Trocar ${DOCN[k]}"><svg><use href="#i-clip"/></svg>Trocar</button><button class="btn xs adm" type="button" data-rdoc="${k}" aria-label="Remover ${DOCN[k]}">✕</button>`:`<button class="btn xs adm" type="button" data-adoc="${k}" aria-label="Anexar ${DOCN[k]}"><svg><use href="#i-clip"/></svg>Anexar</button>`}</span>`};
 let docK=null;
 $('#docIn').addEventListener('change',e=>{const f=e.target.files[0],a=AL.find(x=>x.id==fichaId);e.target.value='';if(!f||!a)return;
  if(!(f.type=='application/pdf'||f.type.startsWith('image/')))return toast('Anexe um PDF ou uma foto do documento.');
