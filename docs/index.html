@@ -17,6 +17,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1013);--panel:light-dark(#f5f4f0,#171a1f);--ink:light-dark(#121316,#eceef1);--mute:light-dark(#5b6068,#9ba1aa);--line:light-dark(#e4e2dc,#272b32);--red:#c8102e;--blue:light-dark(#0b3d91,#86a8ff);--ok:light-dark(#1b7a3e,#5fd08a);--rail:#111214}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.05;margin:0}
@@ -164,6 +165,7 @@ form .sec h2{font-size:20px;margin-bottom:12px}
 .btn.xs svg{width:14px;height:14px}
 .mb{display:inline-flex;flex-wrap:nowrap;gap:6px;vertical-align:middle}
 .nd{display:none;color:var(--mute)}.pv .nd{display:inline}
+.r2h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
 #vcBtn{white-space:nowrap;flex:0 0 auto;justify-content:center}
 @media(max-width:600px){#vcBtn{flex:1 0 auto}.head .btn.bk{flex:0 0 auto}#v-ficha .head .btn{white-space:nowrap}}
 .view{display:none}.view.on{display:block}
@@ -260,7 +262,13 @@ main{padding-bottom:100px}
     <div class="f"><label for="resp">Nome do responsável</label><input id="resp"></div>
     <div class="f"><label for="par">Parentesco</label><select id="par"><option>Mãe</option><option>Pai</option><option>Avó</option><option>Avô</option><option>Tio(a)</option><option>Outro</option></select></div>
     <div class="f"><label for="tel">WhatsApp</label><input id="tel" type="tel" inputmode="tel" placeholder="(11) 90000-0000"></div>
+   </div>
+   <div id="r2" hidden><div class="r2h"><h3>Segundo responsável</h3><button class="btn sm" type="button" id="r2Del">Remover</button></div><div class="fields">
+    <div class="f"><label for="resp2">Nome do segundo responsável</label><input id="resp2"></div>
+    <div class="f"><label for="par2">Parentesco</label><select id="par2"><option>Mãe</option><option>Pai</option><option>Avó</option><option>Avô</option><option>Tio(a)</option><option>Outro</option></select></div>
+    <div class="f"><label for="tel2">WhatsApp</label><input id="tel2" type="tel" inputmode="tel" placeholder="(11) 90000-0000"></div>
    </div></div>
+   <button class="btn sm" type="button" id="r2Add" style="margin-top:14px"><svg><use href="#i-plus"/></svg>Adicionar segundo responsável</button></div>
    <div class="sec"><h2>Escola e saúde</h2><div class="fields">
     <div class="f"><label for="escola">Escola onde estuda</label><input id="escola"></div>
     <div class="f"><label for="serie">Série / ano</label><input id="serie"></div>
@@ -380,7 +388,7 @@ const RAW=[
 ['Roberto Silva','M','1979-01-30','t3',9,'2024-12-10','','','','',1,'Hipertensão controlada',0],
 ['Thiago Moura','M','2004-04-16','t3',2,'2026-06-28','','','','',1,'',1,'Inativo']];
 let AL=RAW.map((r,i)=>{const a={id:i+1,nome:r[0],sexo:r[1],nasc:r[2],turma:r[3],faixa:r[4],desde:r[5],resp:r[6],par:r[7],escola:r[8],serie:r[9],lgpd:!!r[10],saude:r[11],img:!!r[12],status:r[13]||'Ativo',tel:`(11) 95555-${String(1000+i*137).slice(-4)}`};a.hist=[];for(let k=a.faixa;k>=0;k--)a.hist.push({f:k,d:addM(a.desde,-(a.faixa-k)*8)});return a});
-Object.assign(AL[0],{obs:'Quem busca é a avó, Dona Lúcia, às terças.'});Object.assign(AL[6],{obs:'Quer competir no estadual do ano que vem.\nTreina também na escola às sextas.'});Object.assign(AL[18],{obs:'Evitar chutes altos até liberação do ortopedista.'});
+Object.assign(AL[0],{obs:'Quem busca é a avó, Dona Lúcia, às terças.',resp2:'Roberto Souza',par2:'Pai',tel2:'(11) 95555-2201'});Object.assign(AL[6],{obs:'Quer competir no estadual do ano que vem.\nTreina também na escola às sextas.'});Object.assign(AL[18],{obs:'Evitar chutes altos até liberação do ortopedista.'});
 let nextId=AL.length+1,cur='inicio',editId=null,fichaId=null,histId=null,chId=null;
 let seed=20261208;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const base={};AL.forEach(a=>base[a.id]=.6+rnd()*.38);
@@ -432,7 +440,7 @@ function ficha(id){const a=AL.find(x=>x.id==id);if(!a||!vis(a))return go('alunos
  <div style="display:flex;align-items:center;gap:12px">${chip(a.faixa,1)}<div><b>${BELTS[a.faixa][0]}</b><br><span class="sub">há ${tempo(m)}</span></div></div></div>
  <div class="grid2">
   <div class="card"><h2>Matrícula</h2><dl><dt>Turma</dt><dd>${esc(t.n)}</dd><dt>Núcleo</dt><dd>${esc(nuc(t.nuc).n)}</dd><dt>Horário</dt><dd>${esc(t.dias)}</dd><dt>Professor</dt><dd>${esc(profN(t))}</dd><dt>Ingresso</dt><dd>${fmt(a.hist[a.hist.length-1].d)}</dd>${(fq=>fq.t?`<dt>Frequência</dt><dd>${fq.pc<75?`<span class="tag warn">${fq.pc}%</span>`:`<b>${fq.pc}%</b>`} <span class="sub">(${fq.n} de ${fq.t} aulas, últimas 8 semanas)</span></dd>`:'')(freq(a))}</dl></div>
-  <div class="card"><h2>${menor?'Responsável':'Contato'}</h2><dl>${menor?`<dt>Nome</dt><dd>${esc(a.resp)||'—'}</dd><dt>Parentesco</dt><dd>${esc(a.par)||'—'}</dd>`:''}<dt>WhatsApp</dt><dd>${esc(a.tel)||'—'}</dd>${a.escola?`<dt>Escola</dt><dd>${esc(a.escola)}</dd><dt>Série</dt><dd>${esc(a.serie)||'—'}</dd>`:''}</dl></div>
+  <div class="card"><h2>${menor?'Responsável':'Contato'}</h2><dl>${menor?`<dt>Nome</dt><dd>${esc(a.resp)||'—'}</dd><dt>Parentesco</dt><dd>${esc(a.par)||'—'}</dd>`:''}<dt>WhatsApp</dt><dd>${esc(a.tel)||'—'}</dd>${a.resp2?`<dt>2º responsável</dt><dd>${esc(a.resp2)}${a.par2?` (${esc(a.par2)})`:''}</dd><dt>WhatsApp</dt><dd>${esc(a.tel2)||'—'}</dd>`:''}${a.escola?`<dt>Escola</dt><dd>${esc(a.escola)}</dd><dt>Série</dt><dd>${esc(a.serie)||'—'}</dd>`:''}</dl></div>
   <div class="card"><h2>Histórico de graduações</h2><ul class="tl">${a.hist.map(h=>`<li>${chip(h.f)}<span>${BELTS[h.f][0]}</span><span class="sub">${fmt(h.d)}</span></li>`).join('')}</ul></div>
   <div class="card"><h2>Saúde e autorizações</h2><dl style="align-items:center"><dt>Saúde</dt><dd>${docB(a,'saude')}</dd><dt>Termo LGPD</dt><dd>${docB(a,'lgpd')}</dd><dt>Uso de imagem</dt><dd>${docB(a,'img')}</dd></dl></div>
   <div class="card" style="grid-column:1/-1"><h2>Observações</h2>${a.obs?`<p style="margin:0;white-space:pre-line">${esc(a.obs)}</p>`:'<p class="sub" style="margin:0">Nenhuma observação.</p>'}</div>
@@ -466,16 +474,19 @@ function verDoc(k){const a=AL.find(x=>x.id==fichaId),d=a?.docs?.[k];if(!d)return
 $('#dvX').addEventListener('click',()=>$('#docV').classList.remove('on'));
 $('#dvTr').addEventListener('click',()=>{docK=dvK;$('#docIn').click()});
 $('#dvRm').addEventListener('click',()=>{const a=AL.find(x=>x.id==fichaId);if(!a?.docs?.[dvK]||!confirm('Remover o documento anexado?'))return;URL.revokeObjectURL(a.docs[dvK].url);delete a.docs[dvK];$('#docV').classList.remove('on');ficha(a.id);toast('Documento removido.')});
-const F=['nome','nasc','sexo','turma','faixa','desde','resp','par','tel','escola','serie','saude','obs'];
+const F=['nome','nasc','sexo','turma','faixa','desde','resp','par','tel','escola','serie','saude','obs','resp2','par2','tel2'];
+const r2=on=>{$('#r2').hidden=!on;$('#r2Add').hidden=on};
+$('#r2Add').addEventListener('click',()=>{r2(true);$('#resp2').focus()});
+$('#r2Del').addEventListener('click',()=>{['resp2','tel2'].forEach(k=>$('#'+k).value='');r2(false);$('#r2Add').focus()});
 function preenche(a){$('#formT').textContent=a?'Editar cadastro':'Novo aluno';$('#ferr').textContent='';
  F.forEach(k=>$('#'+k).value=a?a[k]??'':'');$('#sit').value=a?a.status:'Ativo';$('#lgpd').checked=a?a.lgpd:false;$('#img').checked=a?a.img:false;
- fotoTmp=a?.foto||'';fotoPrev();
+ fotoTmp=a?.foto||'';fotoPrev();r2(!!a?.resp2);if(!a?.resp2)$('#par2').value='Pai';
  if(!a){$('#sexo').value='F';$('#faixa').value='0';$('#par').value='Mãe';$('#desde').value=iso(today)}}
 $('#frm').addEventListener('submit',e=>{e.preventDefault();const v={};F.forEach(k=>v[k]=$('#'+k).value.trim());
  const er=[];if(!v.nome)er.push('nome');if(!v.nasc)er.push('data de nascimento');if(!v.turma)er.push('turma');
  if(v.nasc&&age(v.nasc)<18&&!v.resp)er.push('responsável (aluno menor de idade)');
  if(er.length){$('#ferr').textContent='Preencha: '+er.join(', ')+'.';return}
- v.faixa=+v.faixa;v.desde=v.desde||iso(today);v.status=$('#sit').value;v.lgpd=$('#lgpd').checked;v.img=$('#img').checked;v.foto=fotoTmp;
+ v.faixa=+v.faixa;v.desde=v.desde||iso(today);v.status=$('#sit').value;v.lgpd=$('#lgpd').checked;v.img=$('#img').checked;v.foto=fotoTmp;if($('#r2').hidden||!v.resp2){v.resp2='';v.tel2='';v.par2=''}
  let a=AL.find(x=>x.id==editId);
  if(a){if(v.faixa!=a.faixa)a.hist.unshift({f:v.faixa,d:v.desde});Object.assign(a,v)}else{a={id:nextId++,...v,hist:[{f:v.faixa,d:v.desde}]};AL.push(a)}
  toast(editId?'Cadastro atualizado.':'Aluno cadastrado.');const back=editId&&editFrom!='ficha'?editFrom:null;editId=null;back?go(back):ficha(a.id)});
