@@ -150,8 +150,17 @@ form .sec h2{font-size:20px;margin-bottom:12px}
 .pvb b{color:var(--blue)}
 .pv .pvb{display:flex}
 .pv .adm,.pvp .exm{display:none!important}
+
+.av{overflow:hidden}.av img{width:100%;height:100%;object-fit:cover;display:block}
+.prof .pf{display:flex;flex-direction:column;align-items:center;gap:8px}
+.prof .av.big{width:96px;height:96px;font-size:30px}
+.foto{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+.foto .av{width:96px;height:96px;font-size:30px;border:2px dashed var(--line)}
+.foto .av:has(img){border-style:solid}
+.foto .ra{justify-content:flex-start;flex-wrap:wrap}
+.foto .btn,.pf .btn{white-space:nowrap;flex:0 0 auto}
 #vcBtn{white-space:nowrap;flex:0 0 auto;justify-content:center}
-@media(max-width:600px){#vcBtn{flex:1 0 auto}}
+@media(max-width:600px){#vcBtn{flex:1 0 auto}.head .btn.bk{flex:0 0 auto}#v-ficha .head .btn{white-space:nowrap}}
 .view{display:none}.view.on{display:block}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 @media(max-width:899px){
@@ -180,6 +189,7 @@ main{padding-bottom:100px}
 <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1"/><circle cx="16" cy="6" r="2.5"/><circle cx="10" cy="12" r="2.5"/><circle cx="18" cy="18" r="2.5"/></symbol>
 <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
 <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2.5l1.5-2h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.8"/></symbol>
 <symbol id="i-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></symbol>
 </defs></svg>
 
@@ -225,6 +235,9 @@ main{padding-bottom:100px}
  <section class="view" id="v-novo">
   <div class="head"><div><h1 id="formT">Novo aluno</h1><p>Campos com * são obrigatórios.</p></div></div>
   <form id="frm" novalidate>
+   <div class="sec"><h2>Foto do aluno</h2><p class="hint">Foto de rosto, de frente, para identificar o aluno. No celular, dá para tirar a foto na hora.</p>
+    <div class="foto"><span class="av" id="fPrev"></span><span class="ra"><button class="btn sm" type="button" id="fAdd"><svg><use href="#i-cam"/></svg><span id="fAddT">Anexar foto</span></button><button class="btn sm" type="button" id="fDel">Remover foto</button></span></div>
+    <input type="file" id="fIn" accept="image/*" hidden></div>
    <div class="sec"><h2>Dados do aluno</h2><div class="fields">
     <div class="f wide"><label for="nome">Nome completo *</label><input id="nome" autocomplete="off"></div>
     <div class="f"><label for="nasc">Data de nascimento *</label><input id="nasc" type="date"></div>
@@ -300,6 +313,7 @@ main{padding-bottom:100px}
  <button class="btn pri" style="width:100%;justify-content:center;margin-top:18px" type="submit">Entrar</button>
  <p class="sub" style="margin-top:14px">Protótipo de demonstração. Basta tocar em Entrar.</p>
 </form></div>
+<input type="file" id="fichaIn" accept="image/*" hidden>
 <div id="toast" role="status"></div>
 
 <script>
@@ -314,6 +328,7 @@ const age=s=>{const b=pd(s);let a=today.getFullYear()-b.getFullYear();if(today.g
 const months=s=>{const d=pd(s);return(today.getFullYear()-d.getFullYear())*12+today.getMonth()-d.getMonth()-(today.getDate()<d.getDate()?1:0)};
 const addM=(s,m)=>{const d=pd(s);d.setMonth(d.getMonth()+m);return iso(d)};
 const tempo=m=>m<1?'menos de 1 mês':m<12?`${m} ${m==1?'mês':'meses'}`:`${Math.floor(m/12)} ano${m>=24?'s':''}${m%12?` e ${m%12} ${m%12==1?'mês':'meses'}`:''}`;
+const avt=(a,c='')=>`<span class="av${c}">${a.foto?`<img src="${a.foto}" alt="Foto de ${esc(a.nome)}">`:esc(ini(a.nome))}</span>`;
 const ini=n=>n.split(' ').filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join('').toUpperCase();
 
 const BELTS=[['Branca','#f4f4f0'],['Branca ponta amarela','#f4f4f0','#f2c200'],['Amarela','#f2c200'],['Amarela ponta verde','#f2c200','#1f9d4c'],['Verde','#1f9d4c'],['Verde ponta azul','#1f9d4c','#1d4fd6'],['Azul','#1d4fd6'],['Azul ponta vermelha','#1d4fd6','#d0202e'],['Vermelha','#d0202e'],['Vermelha ponta preta','#d0202e','#111'],['Preta 1º Dan','#111']];
@@ -391,13 +406,13 @@ function filtrados(){const q=$('#q').value.trim().toLowerCase(),n=$('#fN').value
  return AL.filter(a=>vis(a)&&(!q||(a.nome+' '+a.resp).toLowerCase().includes(q))&&(!n||tur(a.turma).nuc==n)&&(f===''||a.faixa==f)&&(!s||a.status==s)).sort((x,y)=>x.nome.localeCompare(y.nome))}
 function alunos(){const l=filtrados();
  $('#cnt').textContent=`${l.length} aluno${l.length==1?'':'s'} encontrado${l.length==1?'':'s'}`;
- $('#lista').innerHTML=l.map(a=>`<div class="row"><span class="av">${esc(ini(a.nome))}</span><span><span class="nm">${esc(a.nome)}</span><br><span class="sub">${age(a.nasc)} anos · ${esc(tur(a.turma).n)}</span></span><span class="rt">${a.status!='Ativo'?`<span class="tag warn">${a.status}</span>`:''}${chip(a.faixa)}<span class="bn sub">${BELTS[a.faixa][0]}</span></span><span class="ra"><button class="btn sm" type="button" data-ficha="${a.id}"><svg><use href="#i-eye"/></svg>Ver ficha</button><button class="btn sm adm" type="button" data-edal="${a.id}" aria-label="Editar ${esc(a.nome)}"><svg><use href="#i-edit"/></svg>Editar</button></span></div>`).join('')||'<div class="empty">Nenhum aluno com esses filtros.</div>'}
+ $('#lista').innerHTML=l.map(a=>`<div class="row">${avt(a)}<span><span class="nm">${esc(a.nome)}</span><br><span class="sub">${age(a.nasc)} anos · ${esc(tur(a.turma).n)}</span></span><span class="rt">${a.status!='Ativo'?`<span class="tag warn">${a.status}</span>`:''}${chip(a.faixa)}<span class="bn sub">${BELTS[a.faixa][0]}</span></span><span class="ra"><button class="btn sm" type="button" data-ficha="${a.id}"><svg><use href="#i-eye"/></svg>Ver ficha</button><button class="btn sm adm" type="button" data-edal="${a.id}" aria-label="Editar ${esc(a.nome)}"><svg><use href="#i-edit"/></svg>Editar</button></span></div>`).join('')||'<div class="empty">Nenhum aluno com esses filtros.</div>'}
 ['#q','#fN','#fF','#fS'].forEach(s=>$(s).addEventListener('input',alunos));
 $('#exp').addEventListener('click',()=>toast('No sistema real, baixa a lista filtrada como planilha Excel.'));
 
 function ficha(id){const a=AL.find(x=>x.id==id);if(!a||!vis(a))return go('alunos');fichaId=id;const t=tur(a.turma),m=months(a.desde),menor=age(a.nasc)<18;
- $('#v-ficha').innerHTML=`<div class="head"><button class="btn" type="button" data-go="alunos">← Voltar para a lista</button><button class="btn pri adm" type="button" id="edit"><svg><use href="#i-edit"/></svg>Editar cadastro</button></div>
- <div class="prof"><span class="av">${esc(ini(a.nome))}</span><div class="bx"><h1>${esc(a.nome)}</h1><p class="sub" style="margin:6px 0 0">${age(a.nasc)} anos · nascido${a.sexo=='F'?'a':''} em ${fmt(a.nasc)} · <span class="tag${a.status!='Ativo'?' warn':''}">${a.status}</span></p></div>
+ $('#v-ficha').innerHTML=`<div class="head"><button class="btn bk" type="button" data-go="alunos">← Voltar</button><button class="btn pri adm" type="button" id="edit"><svg><use href="#i-edit"/></svg>Editar cadastro</button></div>
+ <div class="prof"><div class="pf">${avt(a,' big')}<button class="btn sm adm" type="button" id="fFicha"><svg><use href="#i-cam"/></svg>${a.foto?'Trocar foto':'Anexar foto'}</button></div><div class="bx"><h1>${esc(a.nome)}</h1><p class="sub" style="margin:6px 0 0">${age(a.nasc)} anos · nascid${a.sexo=='F'?'a':'o'} em ${fmt(a.nasc)} · <span class="tag${a.status!='Ativo'?' warn':''}">${a.status}</span></p></div>
  <div style="display:flex;align-items:center;gap:12px">${chip(a.faixa,1)}<div><b>${BELTS[a.faixa][0]}</b><br><span class="sub">há ${tempo(m)}</span></div></div></div>
  <div class="grid2">
   <div class="card"><h2>Matrícula</h2><dl><dt>Turma</dt><dd>${esc(t.n)}</dd><dt>Núcleo</dt><dd>${esc(nuc(t.nuc).n)}</dd><dt>Horário</dt><dd>${esc(t.dias)}</dd><dt>Professor</dt><dd>${esc(profN(t))}</dd><dt>Ingresso</dt><dd>${fmt(a.hist[a.hist.length-1].d)}</dd>${(fq=>fq.t?`<dt>Frequência</dt><dd>${fq.pc<75?`<span class="tag warn">${fq.pc}%</span>`:`<b>${fq.pc}%</b>`} <span class="sub">(${fq.n} de ${fq.t} aulas, últimas 8 semanas)</span></dd>`:'')(freq(a))}</dl></div>
@@ -405,17 +420,28 @@ function ficha(id){const a=AL.find(x=>x.id==id);if(!a||!vis(a))return go('alunos
   <div class="card"><h2>Histórico de graduações</h2><ul class="tl">${a.hist.map(h=>`<li>${chip(h.f)}<span>${BELTS[h.f][0]}</span><span class="sub">${fmt(h.d)}</span></li>`).join('')}</ul></div>
   <div class="card"><h2>Saúde e autorizações</h2><dl><dt>Saúde</dt><dd>${esc(a.saude)||'Nada informado'}</dd><dt>Termo LGPD</dt><dd>${a.lgpd?'Assinado':'<span class="tag warn">Pendente</span>'}</dd><dt>Uso de imagem</dt><dd>${a.img?'Autorizado':'Não autorizado'}</dd></dl></div>
  </div>`;
- $('#edit').addEventListener('click',()=>editAl(id,'ficha'));show('ficha');}
+ $('#edit').addEventListener('click',()=>editAl(id,'ficha'));$('#fFicha').addEventListener('click',()=>$('#fichaIn').click());show('ficha');}
 
+function lerFoto(file){return new Promise((ok,no)=>{if(!file||!file.type.startsWith('image/'))return no('Escolha um arquivo de imagem (JPG, PNG...).');
+ const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const z=Math.min(im.width,im.height),S=320,c=document.createElement('canvas');c.width=c.height=S;
+  c.getContext('2d').drawImage(im,(im.width-z)/2,(im.height-z)/2,z,z,0,0,S,S);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82))};im.onerror=()=>{URL.revokeObjectURL(u);no('Não foi possível abrir esta imagem.')};im.src=u})}
+let fotoTmp='';
+const fotoPrev=()=>{$('#fPrev').innerHTML=fotoTmp?`<img src="${fotoTmp}" alt="Prévia da foto">`:esc(ini($('#nome').value||''))||'?';$('#fAddT').textContent=fotoTmp?'Trocar foto':'Anexar foto';$('#fDel').hidden=!fotoTmp};
+$('#fAdd').addEventListener('click',()=>$('#fIn').click());
+$('#fDel').addEventListener('click',()=>{fotoTmp='';fotoPrev()});
+$('#fIn').addEventListener('change',e=>{lerFoto(e.target.files[0]).then(d=>{fotoTmp=d;fotoPrev()},toast);e.target.value=''});
+$('#nome').addEventListener('input',()=>{if(!fotoTmp)fotoPrev()});
+$('#fichaIn').addEventListener('change',e=>{const a=AL.find(x=>x.id==fichaId);lerFoto(e.target.files[0]).then(d=>{a.foto=d;ficha(a.id);toast('Foto salva na ficha.')},toast);e.target.value=''});
 const F=['nome','nasc','sexo','turma','faixa','desde','resp','par','tel','escola','serie','saude'];
 function preenche(a){$('#formT').textContent=a?'Editar cadastro':'Novo aluno';$('#ferr').textContent='';
  F.forEach(k=>$('#'+k).value=a?a[k]:'');$('#sit').value=a?a.status:'Ativo';$('#lgpd').checked=a?a.lgpd:false;$('#img').checked=a?a.img:false;
+ fotoTmp=a?.foto||'';fotoPrev();
  if(!a){$('#sexo').value='F';$('#faixa').value='0';$('#par').value='Mãe';$('#desde').value=iso(today)}}
 $('#frm').addEventListener('submit',e=>{e.preventDefault();const v={};F.forEach(k=>v[k]=$('#'+k).value.trim());
  const er=[];if(!v.nome)er.push('nome');if(!v.nasc)er.push('data de nascimento');if(!v.turma)er.push('turma');
  if(v.nasc&&age(v.nasc)<18&&!v.resp)er.push('responsável (aluno menor de idade)');
  if(er.length){$('#ferr').textContent='Preencha: '+er.join(', ')+'.';return}
- v.faixa=+v.faixa;v.desde=v.desde||iso(today);v.status=$('#sit').value;v.lgpd=$('#lgpd').checked;v.img=$('#img').checked;
+ v.faixa=+v.faixa;v.desde=v.desde||iso(today);v.status=$('#sit').value;v.lgpd=$('#lgpd').checked;v.img=$('#img').checked;v.foto=fotoTmp;
  let a=AL.find(x=>x.id==editId);
  if(a){if(v.faixa!=a.faixa)a.hist.unshift({f:v.faixa,d:v.desde});Object.assign(a,v)}else{a={id:nextId++,...v,hist:[{f:v.faixa,d:v.desde}]};AL.push(a)}
  toast(editId?'Cadastro atualizado.':'Aluno cadastrado.');const back=editId&&editFrom!='ficha'?editFrom:null;editId=null;back?go(back):ficha(a.id)});
@@ -448,7 +474,7 @@ function hist(id){const t=tur(id);if(!t)return go('turmas');histId=id;
  $('#hExp').addEventListener('click',()=>toast(`No sistema real, baixa as chamadas da turma ${per} em Excel.`));show('hist')}
 function verAlunos(id){const t=tur(id),l=AL.filter(a=>a.turma==id).sort((x,y)=>(x.status!='Ativo')-(y.status!='Ativo')||x.nome.localeCompare(y.nome)),n=l.filter(a=>a.status=='Ativo').length;
  $('#atT').textContent='Alunos: '+t.n;$('#atS').textContent=`${nuc(t.nuc).n} · ${t.dias} · ${profN(t)} · ${n} aluno${n==1?'':'s'} ativo${n==1?'':'s'}`;
- $('#atL').innerHTML=l.map(a=>{const fq=freq(a),menor=age(a.nasc)<18;return `<div class="row"><span class="av">${esc(ini(a.nome))}</span><span><span class="nm">${esc(a.nome)}</span><br><span class="sub">${age(a.nasc)} anos${menor&&a.resp?` · resp.: ${esc(a.resp)}, <span style="white-space:nowrap">${esc(a.tel)}</span>`:` · <span style="white-space:nowrap">${esc(a.tel)}</span>`}</span></span><span class="rt">${a.status!='Ativo'?`<span class="tag warn">${a.status}</span>`:''}${chip(a.faixa)}${fq.t?`<span class="${fq.pc<75?'tag warn':'sub'}">${fq.pc}% freq.</span>`:''}</span><span class="ra"><button class="btn sm" type="button" data-ficha="${a.id}"><svg><use href="#i-eye"/></svg>Ver ficha</button></span></div>`}).join('')||'<div class="empty">Nenhum aluno nesta turma ainda.</div>';
+ $('#atL').innerHTML=l.map(a=>{const fq=freq(a),menor=age(a.nasc)<18;return `<div class="row">${avt(a)}<span><span class="nm">${esc(a.nome)}</span><br><span class="sub">${age(a.nasc)} anos${menor&&a.resp?` · resp.: ${esc(a.resp)}, <span style="white-space:nowrap">${esc(a.tel)}</span>`:` · <span style="white-space:nowrap">${esc(a.tel)}</span>`}</span></span><span class="rt">${a.status!='Ativo'?`<span class="tag warn">${a.status}</span>`:''}${chip(a.faixa)}${fq.t?`<span class="${fq.pc<75?'tag warn':'sub'}">${fq.pc}% freq.</span>`:''}</span><span class="ra"><button class="btn sm" type="button" data-ficha="${a.id}"><svg><use href="#i-eye"/></svg>Ver ficha</button></span></div>`}).join('')||'<div class="empty">Nenhum aluno nesta turma ainda.</div>';
  $('#alT').classList.add('on');$('#alT .dlg').scrollTop=0;$('#atX').focus({preventScroll:true})}
 $('#atX').addEventListener('click',()=>$('#alT').classList.remove('on'));
 let pres={};
@@ -526,7 +552,7 @@ document.addEventListener('click',e=>{const f=e.target.closest('[data-ficha]');i
  const vc=e.target.closest('[data-vc]');if(vc){setVP(vc.dataset.vc);return}
  const tb=e.target.closest('[data-tab]');if(tb){cTab=tb.dataset.tab;config();return}
  const eb=e.target.closest('[data-ed]');if(eb){openEd(eb.dataset.ed);return}
- const a=e.target.closest('a[href^="#"]');if(a&&a.getAttribute('href')=='#'+cur&&cur!='novo'){e.preventDefault();show(cur)}
+ const a=e.target.closest('a[href^="#"]'),h=a?.getAttribute('href');if(a&&h==location.hash&&h!='#novo'&&VIEWS[h.slice(1)]){e.preventDefault();show(h.slice(1))}
  if(a&&a.getAttribute('href')=='#novo'){editId=null;preenche(null);if(cur=='novo')e.preventDefault()}});
 function setVP(id){VP=id||null;const u=usr(VP);document.body.classList.toggle('pv',!!VP);document.body.classList.toggle('pvp',vpP()=='Professor');$('#alT').classList.remove('on');
  ['#q','#fN','#fF','#fS','#eN'].forEach(k=>$(k).value='');refreshOpts();
