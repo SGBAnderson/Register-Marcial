@@ -360,7 +360,7 @@ const freq=(a,f=c=>c.d>=d56)=>{const s=(CH[a.turma]||[]).filter(c=>f(c)&&a.id in
 const DS=['dom','seg','ter','qua','qui','sex','sáb'];
 
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2800)};
-let VP=null;const vpP=()=>usr(VP)?.perfil,meu=t=>!VP||vpP()=='Mestre'||t?.pid==VP,vis=a=>meu(tur(a.turma));
+let VP=null;const vpP=()=>usr(VP)?.perfil,meu=t=>!VP||t?.pid==VP,vis=a=>meu(tur(a.turma));
 const ativos=()=>AL.filter(a=>a.status=='Ativo'&&vis(a));
 const aptos=()=>ativos().filter(a=>a.faixa<BELTS.length-1&&months(a.desde)>=BELTS[a.faixa][3]);
 const barRows=(rows)=>{const mx=Math.max(1,...rows.map(r=>r[2]));return rows.map(r=>`<span class="lbl">${r[0]}${r[1]}</span><span><span class="bar" style="display:block;width:${r[2]/mx*100}%;${r[3]||''}"></span></span><span class="n">${r[2]}</span>`).join('')};
@@ -483,7 +483,7 @@ const TABS={
   check:(v,o)=>o&&!v.ativo&&ativos().some(a=>a.turma==o.id)?'Esta turma tem alunos ativos. Mude os alunos de turma antes de desativar.':'',
   after:t=>{t.dias=diasTxt(t);CH[t.id]=CH[t.id]||[]}},
  usuarios:{add:'Novo usuário',one:'usuário',pre:'u',items:()=>USR,neu:()=>({perfil:'Professor',ativo:true}),
-  note:`<div class="card" style="margin-bottom:14px"><h2>Perfis de acesso</h2><dl><dt>Administrador</dt><dd>Vê e altera tudo, inclusive estas configurações.</dd><dt>Mestre</dt><dd>Vê todas as turmas e alunos, faz chamada e é quem vê e registra os exames de faixa.</dd><dt>Professor</dt><dd>Vê apenas os alunos das próprias turmas e faz chamada. Não vê a área de exames.</dd></dl></div>`,
+  note:`<div class="card" style="margin-bottom:14px"><h2>Perfis de acesso</h2><dl><dt>Administrador</dt><dd>Vê e altera tudo, inclusive estas configurações.</dd><dt>Mestre</dt><dd>Igual ao professor (próprias turmas e chamada), e também vê e registra os exames de faixa dos seus alunos.</dd><dt>Professor</dt><dd>Vê apenas os alunos das próprias turmas e faz chamada. Não vê a área de exames.</dd></dl></div>`,
   F:[{k:'n',l:'Nome',req:1,wide:1},{k:'email',l:'E-mail (usado no login)',type:'email',req:1},{k:'tel',l:'WhatsApp',type:'tel'},{k:'perfil',l:'Perfil',type:'select',opts:()=>[['Professor','Professor'],['Mestre','Mestre'],['Administrador','Administrador']]},{...ATV,l:'Acesso liberado'}],
   row:u=>{const n=TUR.filter(t=>t.pid==u.id&&t.ativo).length;return [ini(u.n),u.n,u.email,`<span class="tag${u.perfil!='Professor'?' f2':''}">${u.perfil}</span> ${n?n+' turma'+(n==1?'':'s'):''}`,u.ativo,1]},
   check:(v,o)=>!v.email.includes('@')?'Informe um e-mail válido.':o&&!v.ativo&&TUR.some(t=>t.pid==o.id&&t.ativo)?'Este usuário é professor de turmas ativas. Troque o professor dessas turmas antes.':'',
@@ -530,7 +530,7 @@ document.addEventListener('click',e=>{const f=e.target.closest('[data-ficha]');i
  if(a&&a.getAttribute('href')=='#novo'){editId=null;preenche(null);if(cur=='novo')e.preventDefault()}});
 function setVP(id){VP=id||null;const u=usr(VP);document.body.classList.toggle('pv',!!VP);document.body.classList.toggle('pvp',vpP()=='Professor');$('#alT').classList.remove('on');
  ['#q','#fN','#fF','#fS','#eN'].forEach(k=>$(k).value='');refreshOpts();
- if(VP){const n=TUR.filter(t=>t.ativo&&t.pid==VP).length;$('#pvT').innerHTML=`Você está vendo o sistema como <b>${esc(u.n)}</b> (perfil ${u.perfil}): `+(u.perfil=='Mestre'?'todas as turmas e os exames de faixa, sem Configurações e sem editar cadastros.':`só ${n==1?'a turma':'as '+n+' turmas'} desse professor, sem Exames, sem Configurações e sem editar cadastros.`);go('inicio');toast('Modo de visualização como '+u.perfil.toLowerCase()+'.')}
+ if(VP){const n=TUR.filter(t=>t.ativo&&t.pid==VP).length;$('#pvT').innerHTML=`Você está vendo o sistema como <b>${esc(u.n)}</b> (perfil ${u.perfil}): `+`só ${n==1?'a turma':'as '+n+' turmas'} ${u.perfil=='Mestre'?'desse mestre, com Exames':'desse professor, sem Exames'}, sem Configurações e sem editar cadastros.`;go('inicio');toast('Modo de visualização como '+u.perfil.toLowerCase()+'.')}
  else{toast('De volta à visão de administrador.');show(cur)}}
 $('#vcBtn').addEventListener('click',()=>{const l=USR.filter(u=>u.perfil!='Administrador'&&u.ativo).sort((x,y)=>(x.perfil!='Mestre')-(y.perfil!='Mestre'));
  $('#atT').textContent='Ver como professor';$('#atS').textContent='Escolha um mestre ou professor. O sistema passa a mostrar só o que essa pessoa vê. Nada é alterado.';
