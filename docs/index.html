@@ -360,7 +360,7 @@ const freq=(a,f=c=>c.d>=d56)=>{const s=(CH[a.turma]||[]).filter(c=>f(c)&&a.id in
 const DS=['dom','seg','ter','qua','qui','sex','sáb'];
 
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2800)};
-let VP=null;const vpP=()=>usr(VP)?.perfil,meu=t=>!VP||t?.pid==VP,vis=a=>meu(tur(a.turma));
+let VP=null;const vpP=()=>usr(VP)?.perfil,meu=t=>!VP||vpP()=='Mestre'||t?.pid==VP,podeCh=t=>!VP||t?.pid==VP,vis=a=>meu(tur(a.turma));
 const ativos=()=>AL.filter(a=>a.status=='Ativo'&&vis(a));
 const aptos=()=>ativos().filter(a=>a.faixa<BELTS.length-1&&months(a.desde)>=BELTS[a.faixa][3]);
 const barRows=(rows)=>{const mx=Math.max(1,...rows.map(r=>r[2]));return rows.map(r=>`<span class="lbl">${r[0]}${r[1]}</span><span><span class="bar" style="display:block;width:${r[2]/mx*100}%;${r[3]||''}"></span></span><span class="n">${r[2]}</span>`).join('')};
@@ -423,7 +423,7 @@ $('#cancel').addEventListener('click',()=>{const id=editId;editId=null;id&&editF
 let editFrom='ficha';
 function editAl(id,from){const a=AL.find(x=>x.id==id);if(!a)return;editFrom=from;editId=id;show('novo');preenche(a)}
 
-function turmas(){$('#turmas').innerHTML=TUR.filter(t=>t.ativo&&meu(t)).map(t=>{const l=ativos().filter(a=>a.turma==t.id);return `<div class="card turma"><h2>${esc(t.n)}</h2><p>${esc(nuc(t.nuc).n)}</p><p>${esc(t.dias)} · ${esc(profN(t))}</p><div class="belts">${l.map(a=>chip(a.faixa)).join('')}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${l.length} alunos ativos</b><span class="sub">${(k=>k+(k==1?' aula':' aulas'))(CH[t.id].filter(c=>c.d.slice(0,7)==iso(today).slice(0,7)).length)} este mês</span></div><div class="tb"><button class="btn pri" type="button" data-ch="${t.id}">Fazer chamada</button><button class="btn" type="button" data-hist="${t.id}">Ver histórico</button><button class="btn" type="button" data-alt="${t.id}"><svg><use href="#i-users"/></svg>Ver alunos</button></div></div>`}).join('')}
+function turmas(){$('#turmas').innerHTML=TUR.filter(t=>t.ativo&&meu(t)).map(t=>{const l=ativos().filter(a=>a.turma==t.id);return `<div class="card turma"><h2>${esc(t.n)}</h2><p>${esc(nuc(t.nuc).n)}</p><p>${esc(t.dias)} · ${esc(profN(t))}</p><div class="belts">${l.map(a=>chip(a.faixa)).join('')}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${l.length} alunos ativos</b><span class="sub">${(k=>k+(k==1?' aula':' aulas'))(CH[t.id].filter(c=>c.d.slice(0,7)==iso(today).slice(0,7)).length)} este mês</span></div><div class="tb">${podeCh(t)?`<button class="btn pri" type="button" data-ch="${t.id}">Fazer chamada</button>`:''}<button class="btn" type="button" data-hist="${t.id}">Ver histórico</button><button class="btn" type="button" data-alt="${t.id}"><svg><use href="#i-users"/></svg>Ver alunos</button></div></div>`}).join('')}
 let hY=today.getFullYear(),hM=today.getMonth();
 function hist(id){const t=tur(id);if(!t)return go('turmas');histId=id;
  const anos=[...new Set(Object.values(CH).flat().map(c=>+c.d.slice(0,4)))].sort((a,b)=>b-a);if(!anos.includes(hY))anos.unshift(hY);
@@ -432,7 +432,7 @@ function hist(id){const t=tur(id);if(!t)return go('turmas');histId=id;
  const tot=s.reduce((x,c)=>x+Object.keys(c.p).length,0),pr=s.reduce((x,c)=>x+Object.values(c.p).filter(Boolean).length,0),med=tot?Math.round(pr/tot*100)+'%':'—';
  const fq=al.map(a=>[a,freq(a,inP)]).sort((x,y)=>x[1].pc-y[1].pc),baixo=fq.filter(f=>f[1].pc<75).length;
  $('#v-hist').innerHTML=`<div class="head"><div><button class="btn" type="button" data-go="turmas" style="margin-bottom:14px">← Voltar para turmas</button><h1>Histórico de chamadas</h1><p>${esc(t.n)} · ${esc(nuc(t.nuc).n)} · ${esc(t.dias)} · ${esc(profN(t))}</p></div>
- <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" id="hExp"><svg><use href="#i-dl"/></svg>Exportar Excel</button><button class="btn pri" type="button" data-ch="${id}">Fazer chamada</button></div></div>
+ <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" id="hExp"><svg><use href="#i-dl"/></svg>Exportar Excel</button>${podeCh(t)?`<button class="btn pri" type="button" data-ch="${id}">Fazer chamada</button>`:''}</div></div>
  <div class="per"><button class="btn nav" type="button" id="hPrev" aria-label="Mês anterior" ${hM===''?'disabled':''}>‹</button>
  <select id="hM" aria-label="Mês"><option value="">Ano inteiro</option>${MES.map((m,i)=>`<option value="${i}"${i===hM?' selected':''}>${m[0].toUpperCase()+m.slice(1)}</option>`).join('')}</select>
  <select id="hY" aria-label="Ano">${anos.map(y=>`<option${y==hY?' selected':''}>${y}</option>`).join('')}</select>
@@ -452,7 +452,7 @@ function verAlunos(id){const t=tur(id),l=AL.filter(a=>a.turma==id).sort((x,y)=>(
  $('#alT').classList.add('on');$('#alT .dlg').scrollTop=0;$('#atX').focus({preventScroll:true})}
 $('#atX').addEventListener('click',()=>$('#alT').classList.remove('on'));
 let pres={};
-function chamada(id){chId=id;const t=tur(id),l=ativos().filter(a=>a.turma==id);pres={};l.forEach(a=>pres[a.id]=true);
+function chamada(id){if(!podeCh(tur(id)))return;chId=id;const t=tur(id),l=ativos().filter(a=>a.turma==id);pres={};l.forEach(a=>pres[a.id]=true);
  $('#chT').textContent='Chamada: '+t.n;$('#chS').textContent=today.toLocaleDateString('pt-BR')+' · '+t.dias;
  const r=()=>{$('#chL').innerHTML=l.map(a=>`<div class="att"><span>${esc(a.nome)}</span><button type="button" class="tog${pres[a.id]?' p':''}" data-p="${a.id}">${pres[a.id]?'Presente':'Falta'}</button></div>`).join('')};
  r();$('#chL').onclick=e=>{const b=e.target.closest('[data-p]');if(b){pres[b.dataset.p]=!pres[b.dataset.p];r()}};$('#chamada').classList.add('on');$('#chOk').focus()}
@@ -483,7 +483,7 @@ const TABS={
   check:(v,o)=>o&&!v.ativo&&ativos().some(a=>a.turma==o.id)?'Esta turma tem alunos ativos. Mude os alunos de turma antes de desativar.':'',
   after:t=>{t.dias=diasTxt(t);CH[t.id]=CH[t.id]||[]}},
  usuarios:{add:'Novo usuário',one:'usuário',pre:'u',items:()=>USR,neu:()=>({perfil:'Professor',ativo:true}),
-  note:`<div class="card" style="margin-bottom:14px"><h2>Perfis de acesso</h2><dl><dt>Administrador</dt><dd>Vê e altera tudo, inclusive estas configurações.</dd><dt>Mestre</dt><dd>Igual ao professor (próprias turmas e chamada), e também vê e registra os exames de faixa dos seus alunos.</dd><dt>Professor</dt><dd>Vê apenas os alunos das próprias turmas e faz chamada. Não vê a área de exames.</dd></dl></div>`,
+  note:`<div class="card" style="margin-bottom:14px"><h2>Perfis de acesso</h2><dl><dt>Administrador</dt><dd>Vê e altera tudo, inclusive estas configurações.</dd><dt>Mestre</dt><dd>Visualiza todos os alunos e todas as turmas, sem editar. Faz chamada só nas próprias turmas e registra os exames de faixa.</dd><dt>Professor</dt><dd>Vê apenas os alunos das próprias turmas e faz chamada. Não vê a área de exames.</dd></dl></div>`,
   F:[{k:'n',l:'Nome',req:1,wide:1},{k:'email',l:'E-mail (usado no login)',type:'email',req:1},{k:'tel',l:'WhatsApp',type:'tel'},{k:'perfil',l:'Perfil',type:'select',opts:()=>[['Professor','Professor'],['Mestre','Mestre'],['Administrador','Administrador']]},{...ATV,l:'Acesso liberado'}],
   row:u=>{const n=TUR.filter(t=>t.pid==u.id&&t.ativo).length;return [ini(u.n),u.n,u.email,`<span class="tag${u.perfil!='Professor'?' f2':''}">${u.perfil}</span> ${n?n+' turma'+(n==1?'':'s'):''}`,u.ativo,1]},
   check:(v,o)=>!v.email.includes('@')?'Informe um e-mail válido.':o&&!v.ativo&&TUR.some(t=>t.pid==o.id&&t.ativo)?'Este usuário é professor de turmas ativas. Troque o professor dessas turmas antes.':'',
@@ -530,7 +530,7 @@ document.addEventListener('click',e=>{const f=e.target.closest('[data-ficha]');i
  if(a&&a.getAttribute('href')=='#novo'){editId=null;preenche(null);if(cur=='novo')e.preventDefault()}});
 function setVP(id){VP=id||null;const u=usr(VP);document.body.classList.toggle('pv',!!VP);document.body.classList.toggle('pvp',vpP()=='Professor');$('#alT').classList.remove('on');
  ['#q','#fN','#fF','#fS','#eN'].forEach(k=>$(k).value='');refreshOpts();
- if(VP){const n=TUR.filter(t=>t.ativo&&t.pid==VP).length;$('#pvT').innerHTML=`Você está vendo o sistema como <b>${esc(u.n)}</b> (perfil ${u.perfil}): `+`só ${n==1?'a turma':'as '+n+' turmas'} ${u.perfil=='Mestre'?'desse mestre, com Exames':'desse professor, sem Exames'}, sem Configurações e sem editar cadastros.`;go('inicio');toast('Modo de visualização como '+u.perfil.toLowerCase()+'.')}
+ if(VP){const n=TUR.filter(t=>t.ativo&&t.pid==VP).length;$('#pvT').innerHTML=`Você está vendo o sistema como <b>${esc(u.n)}</b> (perfil ${u.perfil}): `+(u.perfil=='Mestre'?'vê todos os alunos e todas as turmas (só consulta), faz chamada só nas próprias turmas e registra exames; sem Configurações e sem editar cadastros.':`só ${n==1?'a turma':'as '+n+' turmas'} desse professor, sem Exames, sem Configurações e sem editar cadastros.`);go('inicio');toast('Modo de visualização como '+u.perfil.toLowerCase()+'.')}
  else{toast('De volta à visão de administrador.');show(cur)}}
 $('#vcBtn').addEventListener('click',()=>{const l=USR.filter(u=>u.perfil!='Administrador'&&u.ativo).sort((x,y)=>(x.perfil!='Mestre')-(y.perfil!='Mestre'));
  $('#atT').textContent='Ver como professor';$('#atS').textContent='Escolha um mestre ou professor. O sistema passa a mostrar só o que essa pessoa vê. Nada é alterado.';
