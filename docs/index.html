@@ -159,6 +159,14 @@ form .sec h2{font-size:20px;margin-bottom:12px}
 .foto .av:has(img){border-style:solid}
 .foto .ra{justify-content:flex-start;flex-wrap:wrap}
 .foto .btn,.pf .btn{white-space:nowrap;flex:0 0 auto}
+
+.tm{border-top:1px solid var(--line);padding:14px 0 2px;margin-top:14px}
+.tmh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.doc{display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:15px}
+.doc svg{width:22px;height:22px;flex:none;color:var(--mute)}
+.doc span{overflow-wrap:anywhere}
+.tm .ra{justify-content:flex-start;flex-wrap:wrap}
+.tm .ra .btn{flex:0 0 auto;white-space:nowrap}
 #vcBtn{white-space:nowrap;flex:0 0 auto;justify-content:center}
 @media(max-width:600px){#vcBtn{flex:1 0 auto}.head .btn.bk{flex:0 0 auto}#v-ficha .head .btn{white-space:nowrap}}
 .view{display:none}.view.on{display:block}
@@ -190,6 +198,8 @@ main{padding-bottom:100px}
 <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
 <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
 <symbol id="i-cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2.5l1.5-2h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.8"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h5"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.6-8.6a3.4 3.4 0 0 1 4.8 4.8l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></symbol>
 <symbol id="i-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></symbol>
 </defs></svg>
 
@@ -314,6 +324,7 @@ main{padding-bottom:100px}
  <p class="sub" style="margin-top:14px">Protótipo de demonstração. Basta tocar em Entrar.</p>
 </form></div>
 <input type="file" id="fichaIn" accept="image/*" hidden>
+<input type="file" id="docIn" accept="application/pdf,image/*" hidden>
 <div id="toast" role="status"></div>
 
 <script>
@@ -418,7 +429,9 @@ function ficha(id){const a=AL.find(x=>x.id==id);if(!a||!vis(a))return go('alunos
   <div class="card"><h2>Matrícula</h2><dl><dt>Turma</dt><dd>${esc(t.n)}</dd><dt>Núcleo</dt><dd>${esc(nuc(t.nuc).n)}</dd><dt>Horário</dt><dd>${esc(t.dias)}</dd><dt>Professor</dt><dd>${esc(profN(t))}</dd><dt>Ingresso</dt><dd>${fmt(a.hist[a.hist.length-1].d)}</dd>${(fq=>fq.t?`<dt>Frequência</dt><dd>${fq.pc<75?`<span class="tag warn">${fq.pc}%</span>`:`<b>${fq.pc}%</b>`} <span class="sub">(${fq.n} de ${fq.t} aulas, últimas 8 semanas)</span></dd>`:'')(freq(a))}</dl></div>
   <div class="card"><h2>${menor?'Responsável':'Contato'}</h2><dl>${menor?`<dt>Nome</dt><dd>${esc(a.resp)||'—'}</dd><dt>Parentesco</dt><dd>${esc(a.par)||'—'}</dd>`:''}<dt>WhatsApp</dt><dd>${esc(a.tel)||'—'}</dd>${a.escola?`<dt>Escola</dt><dd>${esc(a.escola)}</dd><dt>Série</dt><dd>${esc(a.serie)||'—'}</dd>`:''}</dl></div>
   <div class="card"><h2>Histórico de graduações</h2><ul class="tl">${a.hist.map(h=>`<li>${chip(h.f)}<span>${BELTS[h.f][0]}</span><span class="sub">${fmt(h.d)}</span></li>`).join('')}</ul></div>
-  <div class="card"><h2>Saúde e autorizações</h2><dl><dt>Saúde</dt><dd>${esc(a.saude)||'Nada informado'}</dd><dt>Termo LGPD</dt><dd>${a.lgpd?'Assinado':'<span class="tag warn">Pendente</span>'}</dd><dt>Uso de imagem</dt><dd>${a.img?'Autorizado':'Não autorizado'}</dd></dl></div>
+  <div class="card"><h2>Saúde e autorizações</h2><dl><dt>Saúde</dt><dd>${esc(a.saude)||'Nada informado'}</dd></dl>${TERMOS.map(([k,n,ok,no])=>{const d=(a.docs||{})[k];return `<div class="tm"><div class="tmh"><b>${n}</b>${a[k]?`<span class="tag">${ok}</span>`:`<span class="tag warn">${no}</span>`}</div>
+  ${d?`<div class="doc"><svg><use href="#i-doc"/></svg><span>${esc(d.nome)}<br><span class="sub">${d.kb} KB · anexado em ${fmt(d.em)}</span></span></div>`:'<p class="sub" style="margin:0 0 10px">Nenhum documento anexado.</p>'}
+  <div class="ra">${d?`<button class="btn sm" type="button" data-vdoc="${k}"><svg><use href="#i-eye"/></svg>Ver documento</button>`:''}<button class="btn sm adm" type="button" data-adoc="${k}"><svg><use href="#i-clip"/></svg>${d?'Trocar documento':'Anexar documento'}</button>${d?`<button class="btn sm adm" type="button" data-rdoc="${k}">Remover</button>`:''}</div></div>`}).join('')}</div>
  </div>`;
  $('#edit').addEventListener('click',()=>editAl(id,'ficha'));$('#fFicha').addEventListener('click',()=>$('#fichaIn').click());show('ficha');}
 
@@ -432,6 +445,13 @@ $('#fDel').addEventListener('click',()=>{fotoTmp='';fotoPrev()});
 $('#fIn').addEventListener('change',e=>{lerFoto(e.target.files[0]).then(d=>{fotoTmp=d;fotoPrev()},toast);e.target.value=''});
 $('#nome').addEventListener('input',()=>{if(!fotoTmp)fotoPrev()});
 $('#fichaIn').addEventListener('change',e=>{const a=AL.find(x=>x.id==fichaId);lerFoto(e.target.files[0]).then(d=>{a.foto=d;ficha(a.id);toast('Foto salva na ficha.')},toast);e.target.value=''});
+const TERMOS=[['lgpd','Termo LGPD (consentimento)','Assinado','Pendente'],['img','Termo de uso de imagem','Autorizado','Não autorizado']];
+let docK=null;
+$('#docIn').addEventListener('change',e=>{const f=e.target.files[0],a=AL.find(x=>x.id==fichaId);e.target.value='';if(!f||!a)return;
+ if(!(f.type=='application/pdf'||f.type.startsWith('image/')))return toast('Anexe um PDF ou uma foto do documento.');
+ if(f.size>10*1024*1024)return toast('Arquivo muito grande (máximo 10 MB).');
+ a.docs=a.docs||{};if(a.docs[docK])URL.revokeObjectURL(a.docs[docK].url);a.docs[docK]={nome:f.name,kb:Math.max(1,Math.round(f.size/1024)),em:iso(today),url:URL.createObjectURL(f)};
+ let m='Documento anexado.';if(docK=='lgpd'&&!a.lgpd){a.lgpd=true;m='Documento anexado. Termo LGPD marcado como assinado.'}ficha(a.id);toast(m)});
 const F=['nome','nasc','sexo','turma','faixa','desde','resp','par','tel','escola','serie','saude'];
 function preenche(a){$('#formT').textContent=a?'Editar cadastro':'Novo aluno';$('#ferr').textContent='';
  F.forEach(k=>$('#'+k).value=a?a[k]:'');$('#sit').value=a?a.status:'Ativo';$('#lgpd').checked=a?a.lgpd:false;$('#img').checked=a?a.img:false;
@@ -550,6 +570,9 @@ document.addEventListener('click',e=>{const f=e.target.closest('[data-ficha]');i
  const hb=e.target.closest('[data-hist]');if(hb){hist(hb.dataset.hist);return}
  const ea=e.target.closest('[data-edal]');if(ea){const o=$('#alT').classList.contains('on');$('#alT').classList.remove('on');editAl(+ea.dataset.edal,o?'turmas':'alunos');return}
  const vc=e.target.closest('[data-vc]');if(vc){setVP(vc.dataset.vc);return}
+ const ad=e.target.closest('[data-adoc]');if(ad){docK=ad.dataset.adoc;$('#docIn').click();return}
+ const vd=e.target.closest('[data-vdoc]');if(vd){const d=AL.find(x=>x.id==fichaId)?.docs?.[vd.dataset.vdoc];if(d)window.open(d.url,'_blank');return}
+ const rm=e.target.closest('[data-rdoc]');if(rm){const a=AL.find(x=>x.id==fichaId),k=rm.dataset.rdoc;if(a?.docs?.[k]&&confirm('Remover o documento anexado?')){URL.revokeObjectURL(a.docs[k].url);delete a.docs[k];ficha(a.id);toast('Documento removido.')}return}
  const tb=e.target.closest('[data-tab]');if(tb){cTab=tb.dataset.tab;config();return}
  const eb=e.target.closest('[data-ed]');if(eb){openEd(eb.dataset.ed);return}
  const a=e.target.closest('a[href^="#"]'),h=a?.getAttribute('href');if(a&&h==location.hash&&h!='#novo'&&VIEWS[h.slice(1)]){e.preventDefault();show(h.slice(1))}

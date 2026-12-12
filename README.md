@@ -17,6 +17,7 @@ O sistema junta **tudo em um só lugar**, sempre atualizado e disponível para q
 
 **Cadastro de alunos**
 - Ficha de cada aluno (crianças, jovens e adultos): foto, nome, idade (calculada sozinha pela data de nascimento), faixa, turma, núcleo, escola onde estuda. A foto pode ser tirada na hora pelo celular.
+- Termos assinados (LGPD e uso de imagem) anexados na ficha do aluno, em PDF ou foto do papel.
 - Dados do responsável, com WhatsApp, para os menores de idade.
 - Observações de saúde importantes (alergias, restrições).
 - Situação do aluno: ativo, trancado ou inativo.
