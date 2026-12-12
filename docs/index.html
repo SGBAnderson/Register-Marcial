@@ -166,6 +166,8 @@ form .sec h2{font-size:20px;margin-bottom:12px}
 .mb{display:inline-flex;flex-wrap:nowrap;gap:6px;vertical-align:middle}
 .nd{display:none;color:var(--mute)}.pv .nd{display:inline}
 .r2h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+.modelo{border:1px solid var(--line);border-radius:10px;padding:20px 22px;background:light-dark(#fff,#15171b);font:15px/1.6 Georgia,serif;max-height:58vh;overflow:auto}
+.modelo p{margin:0 0 12px}.modelo .mt{text-align:center;font-weight:700}.modelo .ph{color:var(--mute)}
 #vcBtn{white-space:nowrap;flex:0 0 auto;justify-content:center}
 @media(max-width:600px){#vcBtn{flex:1 0 auto}.head .btn.bk{flex:0 0 auto}#v-ficha .head .btn{white-space:nowrap}}
 .view{display:none}.view.on{display:block}
@@ -295,7 +297,7 @@ main{padding-bottom:100px}
 
  <section class="view" id="v-config">
   <div class="head"><div><h1>Configurações</h1><p>Cadastros básicos da associação. Só administradores acessam esta área.</p></div><button class="btn pri" id="cAdd" type="button"><svg><use href="#i-plus"/></svg><span id="cAddT">Novo núcleo</span></button></div>
-  <div class="tabs" role="tablist"><button type="button" data-tab="nucleos">Núcleos</button><button type="button" data-tab="turmasc">Turmas</button><button type="button" data-tab="usuarios">Usuários</button><button type="button" data-tab="faixas">Faixas</button></div>
+  <div class="tabs" role="tablist"><button type="button" data-tab="nucleos">Núcleos</button><button type="button" data-tab="turmasc">Turmas</button><button type="button" data-tab="usuarios">Usuários</button><button type="button" data-tab="faixas">Faixas</button><button type="button" data-tab="documentos">Documentos</button></div>
   <div id="cBody"></div>
  </section>
 
@@ -336,6 +338,10 @@ main{padding-bottom:100px}
 <div class="ov" id="docV"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dvT" style="width:min(760px,100%)">
  <h2 id="dvT"></h2><p class="sub" id="dvS" style="margin:6px 0 12px;overflow-wrap:anywhere"></p><div id="dvB"></div>
  <div class="acts" style="margin-top:14px"><button class="btn adm" type="button" id="dvRm">Remover</button><button class="btn adm" type="button" id="dvTr"><svg><use href="#i-clip"/></svg>Trocar documento</button><button class="btn pri" type="button" id="dvX">Fechar</button></div>
+</div></div>
+<div class="ov" id="mdV"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="mdT" style="width:min(760px,100%)">
+ <h2 id="mdT"></h2><p class="sub" id="mdS" style="margin:6px 0 12px"></p><div class="modelo" id="mdB"></div>
+ <div class="acts" style="margin-top:14px"><button class="btn" type="button" id="mdX">Fechar</button><button class="btn pri" type="button" id="mdP"><svg><use href="#i-dl"/></svg>Imprimir modelo</button></div>
 </div></div>
 <div id="toast" role="status"></div>
 
@@ -541,6 +547,17 @@ $('#aprov').addEventListener('click',()=>{const ids=[...document.querySelectorAl
  toast(`${ids.length} aluno${ids.length==1?' promovido':'s promovidos'} para a próxima faixa.`);exames()});
 
 let cTab='nucleos',cEd=null;
+const ASSOC='Associação Suricates de Taekwondo';
+const DOCS=[{"id": "d1", "n": "Termo de consentimento (LGPD)", "vinc": "lgpd", "texto": "TERMO DE CONSENTIMENTO PARA TRATAMENTO DE DADOS PESSOAIS\n\nEu, {{responsavel}}, {{parentesco}} do(a) aluno(a) {{aluno}}, nascido(a) em {{nascimento}}, autorizo a {{associacao}} a coletar, guardar e usar os dados pessoais do(a) aluno(a) e os meus, conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018), em especial o art. 14, que trata dos dados de crianças e adolescentes.\n\nDados coletados: nome, data de nascimento, foto de identificação, escola e série, nome e telefone dos responsáveis, informações de saúde informadas pela família, frequência nas aulas e graduações.\n\nPara que servem: matrícula, organização das turmas, chamada, exames de faixa, contato com a família e cuidados durante os treinos. Números gerais, sem identificar ninguém, podem aparecer em relatórios para parceiros, prefeitura e editais.\n\nOs dados não serão vendidos nem repassados a terceiros, a não ser quando a lei exigir ou para inscrição em federação e campeonatos, sempre com aviso à família. As informações de saúde só serão vistas pelos professores e pela diretoria.\n\nA qualquer momento posso pedir para ver, corrigir ou apagar os dados, e posso retirar este consentimento, falando com a diretoria da associação. Os dados ficam guardados enquanto o(a) aluno(a) estiver matriculado(a) e por até ___ anos depois da saída, e então são apagados.\n\n{{cidade}}, {{data}}.\n\nAssinatura do responsável: ______________________________\nRG ou CPF do responsável: ______________________", "ativo": true}, {"id": "d2", "n": "Termo de autorização de uso de imagem", "vinc": "img", "texto": "TERMO DE AUTORIZAÇÃO DE USO DE IMAGEM\n\nEu, {{responsavel}}, {{parentesco}} do(a) aluno(a) {{aluno}}, nascido(a) em {{nascimento}}:\n\n(   ) AUTORIZO        (   ) NÃO AUTORIZO\n\na {{associacao}} a usar, sem nenhum pagamento, fotos e vídeos do(a) aluno(a) feitos em aulas, exames de faixa, eventos e campeonatos.\n\nOnde a imagem pode ser usada: redes sociais e site da associação, materiais de divulgação e relatórios para parceiros, patrocinadores, prefeitura e editais.\n\nA associação se compromete a não usar a imagem de forma que constranja o(a) aluno(a) e a não publicá-la junto com dados pessoais, como endereço, telefone ou escola.\n\nEsta autorização vale por prazo indeterminado e pode ser cancelada a qualquer momento, por escrito. O cancelamento vale para as publicações feitas depois dele.\n\n{{cidade}}, {{data}}.\n\nAssinatura do responsável: ______________________________", "ativo": true}, {"id": "d3", "n": "Declaração de saúde", "vinc": "saude", "texto": "DECLARAÇÃO DE SAÚDE PARA A PRÁTICA DE TAEKWONDO\n\nAluno(a): {{aluno}}        Nascimento: {{nascimento}}\nResponsável: {{responsavel}} ({{parentesco}})\n\nDeclaro que o(a) aluno(a) está apto(a) a praticar atividade física e informo abaixo o que os professores precisam saber para cuidar dele(a) durante os treinos.\n\nAlergias: ____________________________________________\nDoenças ou condições (asma, diabetes, epilepsia, problema no coração etc.): ____________________________________________\nRemédios de uso contínuo: ____________________________________________\nCirurgias ou lesões recentes: ____________________________________________\nPlano de saúde: ______________________   Tipo sanguíneo: ________\nEm caso de emergência, avisar: ______________________   Telefone: ________________\n\n(   ) Anexo atestado médico de aptidão para atividade física (recomendado).\n\nComprometo-me a avisar a associação se alguma dessas informações mudar.\n\n{{cidade}}, {{data}}.\n\nAssinatura do responsável: ______________________________", "ativo": true}];
+const VINC=[['saude','Saúde'],['lgpd','Termo LGPD'],['img','Uso de imagem'],['outro','Não fica na ficha (só para imprimir)']];
+const PH={aluno:'Nome do aluno',nascimento:'Data de nascimento',responsavel:'Nome do responsável',parentesco:'Parentesco',associacao:'Nome da associação',cidade:'Cidade',data:'Data'};
+const modHTML=(d,vals)=>d.texto.split(/\n{2,}/).map((b,i)=>`<p${i==0?' class="mt"':''}>${esc(b).replace(/\{\{(\w+)\}\}/g,(m,k)=>vals?.[k]?`<b>${esc(vals[k])}</b>`:(k=='associacao'?esc(ASSOC):'<span class="ph">_______________</span>')).replace(/\n/g,'<br>')}</p>`).join('');
+let mdId=null;
+function verModelo(id){const d=DOCS.find(x=>x.id==id);if(!d)return;mdId=id;$('#mdT').textContent=d.n;
+ $('#mdS').textContent=`Anexado em: ${VINC.find(v=>v[0]==d.vinc)[1]}. Os espaços em branco são preenchidos à mão.`;$('#mdB').innerHTML=modHTML(d);$('#mdV').classList.add('on');$('#mdV .dlg').scrollTop=0;$('#mdX').focus({preventScroll:true})}
+$('#mdX').addEventListener('click',()=>$('#mdV').classList.remove('on'));
+$('#mdP').addEventListener('click',()=>{const d=DOCS.find(x=>x.id==mdId),w=window.open('','_blank');if(!w)return toast('Libere as janelas pop-up para imprimir.');
+ w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(d.n)}</title><style>body{font:12pt/1.6 Georgia,serif;max-width:17cm;margin:2cm auto;color:#000}.mt{text-align:center;font-weight:bold;font-size:13pt;margin-bottom:1.5em}p{margin:0 0 1em}.ph{letter-spacing:1px}</style></head><body>${modHTML(d)}</body></html>`);w.document.close();w.focus();w.print()});
 const PAL=[['#f4f4f0','Branca'],['#f2c200','Amarela'],['#f08a1c','Laranja'],['#1f9d4c','Verde'],['#1d4fd6','Azul'],['#7b3fb3','Roxa'],['#7a4a24','Marrom'],['#d0202e','Vermelha'],['#111','Preta']];
 const ATV={k:'ativo',type:'check'},nA=a=>a.filter(x=>x.ativo!==false);
 const TABS={
@@ -563,23 +580,28 @@ const TABS={
   note:`<p class="hint" style="margin:0 0 12px">A ordem da lista é a ordem de graduação. Faixas novas entram no fim (ex.: 2º Dan).</p>`,
   F:[{k:'n',l:'Nome da faixa',req:1,wide:1},{k:'c',l:'Cor',type:'select',opts:()=>PAL},{k:'t',l:'Ponteira',type:'select',opts:()=>[['','Sem ponteira'],...PAL]},{k:'min',l:'Meses mínimos para o próximo exame',type:'number',req:1}],
   row:b=>{const n=ativos().filter(a=>a.faixa==b.id).length;return [chip(b.id),b.n,`Próximo exame após ${b.min} meses`,`${n} aluno${n==1?'':'s'}`,true]},
-  put:(v,o)=>{const b=[v.n,v.c,v.t||undefined,v.min];o?BELTS[o.id]=b:BELTS.push(b)}}};
+  put:(v,o)=>{const b=[v.n,v.c,v.t||undefined,v.min];o?BELTS[o.id]=b:BELTS.push(b)}},
+ documentos:{add:'Novo modelo',one:'modelo',pre:'d',items:()=>DOCS,neu:()=>({vinc:'outro',ativo:true,texto:'TÍTULO DO DOCUMENTO\n\nEu, {{responsavel}}, {{parentesco}} do(a) aluno(a) {{aluno}}, ...\n\n{{cidade}}, {{data}}.\n\nAssinatura do responsável: ______________________________'}),
+  note:`<div class="card" style="margin-bottom:14px"><h2>Modelos de documentos</h2><p style="margin:0 0 8px">Documentos que a família assina. O caminho é: <b>imprimir o modelo → colher a assinatura → anexar a foto ou o PDF na ficha do aluno</b>.</p><p class="sub" style="margin:0">Textos de exemplo, para a diretoria revisar (de preferência com um advogado) antes de usar. Os campos entre chaves, como {{aluno}} e {{responsavel}}, viram espaços em branco na impressão.</p></div>`,
+  F:[{k:'n',l:'Nome do documento',req:1,wide:1},{k:'vinc',l:'Onde é anexado na ficha do aluno',type:'select',opts:()=>VINC,wide:1},{k:'texto',l:'Texto do modelo',type:'textarea',req:1,wide:1},{...ATV,l:'Modelo ativo'}],
+  row:d=>{const n=d.vinc=='outro'?0:AL.filter(a=>a.docs?.[d.vinc]).length;return [ini(d.n),d.n,'Anexado em: '+VINC.find(v=>v[0]==d.vinc)[1],d.vinc=='outro'?'':`${n} aluno${n==1?'':'s'} com o documento`,d.ativo]}}};
 const fld=(f,v)=>{const id='e_'+f.k;
  if(f.type=='check')return `<label class="chk f wide"><input type="checkbox" id="${id}"${v?' checked':''}>${f.l}</label>`;
+ if(f.type=='textarea')return `<div class="f wide"><label for="${id}">${f.l}${f.req?' *':''}</label><textarea id="${id}" rows="14" style="font-size:15px;line-height:1.5">${esc(v??'')}</textarea></div>`;
  const inp=f.type=='select'?`<select id="${id}">${f.opts().map(([a,b])=>`<option value="${esc(a)}"${String(a)==String(v??'')?' selected':''}>${esc(b)}</option>`).join('')}</select>`
   :f.type=='days'?`<div class="days" id="${id}">${DN.map((d,i)=>`<label class="day"><input type="checkbox" value="${i}"${(v||[]).includes(i)?' checked':''}>${d}</label>`).join('')}</div>`
   :`<input id="${id}" type="${f.type||'text'}" value="${esc(v??'')}"${f.type=='number'?' min="0" inputmode="numeric"':''}>`;
  return `<div class="f${f.wide?' wide':''}"><label for="${id}">${f.l}${f.req?' *':''}</label>${inp}</div>`};
 const rd=f=>{const e=$('#e_'+f.k);return f.type=='check'?e.checked:f.type=='days'?[...e.querySelectorAll('input:checked')].map(i=>+i.value):f.type=='number'?(e.value===''?'':+e.value):e.value.trim()};
 function config(){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==cTab));const T=TABS[cTab];$('#cAddT').textContent=T.add;
- $('#cBody').innerHTML=(T.note||'')+`<div class="list">${T.items().map(o=>{const[a,n,sb,r,at,av]=T.row(o);return `<div class="row"><span class="av">${cTab=='faixas'?a:esc(a)}</span><span><span class="nm">${esc(n)}</span><br><span class="sub">${esc(sb)}</span></span><span class="rt">${at?'':'<span class="tag warn">Inativo</span>'}<span class="sub">${av?r:esc(r)}</span></span><span class="ra">${cTab=='usuarios'&&o.perfil!='Administrador'&&o.ativo?`<button class="btn sm" type="button" data-vc="${o.id}" aria-label="Ver o sistema como ${esc(n)}"><svg><use href="#i-eye"/></svg>Ver como</button>`:''}<button class="btn sm" type="button" data-ed="${o.id}" aria-label="Editar ${esc(n)}"><svg><use href="#i-edit"/></svg>Editar</button></span></div>`}).join('')||'<div class="empty">Nada cadastrado ainda.</div>'}</div>`}
+ $('#cBody').innerHTML=(T.note||'')+`<div class="list">${T.items().map(o=>{const[a,n,sb,r,at,av]=T.row(o);return `<div class="row"><span class="av">${cTab=='faixas'?a:esc(a)}</span><span><span class="nm">${esc(n)}</span><br><span class="sub">${esc(sb)}</span></span><span class="rt">${at?'':'<span class="tag warn">Inativo</span>'}<span class="sub">${av?r:esc(r)}</span></span><span class="ra">${cTab=='documentos'?`<button class="btn sm" type="button" data-mdoc="${o.id}" aria-label="Visualizar ${esc(n)}"><svg><use href="#i-eye"/></svg>Visualizar</button>`:''}${cTab=='usuarios'&&o.perfil!='Administrador'&&o.ativo?`<button class="btn sm" type="button" data-vc="${o.id}" aria-label="Ver o sistema como ${esc(n)}"><svg><use href="#i-eye"/></svg>Ver como</button>`:''}<button class="btn sm" type="button" data-ed="${o.id}" aria-label="Editar ${esc(n)}"><svg><use href="#i-edit"/></svg>Editar</button></span></div>`}).join('')||'<div class="empty">Nada cadastrado ainda.</div>'}</div>`}
 function openEd(id){const T=TABS[cTab];cEd=id==null?null:T.items().find(x=>String(x.id)==String(id));const v=cEd||T.neu();
  $('#eT').textContent=cEd?'Editar '+T.one:T.add;$('#eB').innerHTML=`<div class="fields">${T.F.map(f=>fld(f,v[f.k])).join('')}</div>`;$('#eErr').textContent='';$('#ed').classList.add('on');$('#e_n').focus()}
 $('#eF').addEventListener('submit',e=>{e.preventDefault();const T=TABS[cTab],v={};T.F.forEach(f=>v[f.k]=rd(f));
  const miss=T.F.filter(f=>f.req&&(v[f.k]===''||(Array.isArray(v[f.k])&&!v[f.k].length))).map(f=>f.l.toLowerCase());
  if(miss.length)return $('#eErr').textContent='Preencha: '+miss.join(', ')+'.';const er=T.check?.(v,cEd);if(er)return $('#eErr').textContent=er;
  let o=cEd;if(T.put)T.put(v,cEd);else if(o)Object.assign(o,v);else{o={id:T.pre+Date.now().toString(36),...v};T.items().push(o)}
- if(T.after)T.after(o);$('#ed').classList.remove('on');refreshOpts();config();toast(T.msg?.(v,!cEd)||(cEd?'Alterações salvas.':T.one[0].toUpperCase()+T.one.slice(1)+' cadastrad'+(T.one=='núcleo'||T.one=='usuário'?'o':'a')+'.'))});
+ if(T.after)T.after(o);$('#ed').classList.remove('on');refreshOpts();config();toast(T.msg?.(v,!cEd)||(cEd?'Alterações salvas.':T.one[0].toUpperCase()+T.one.slice(1)+' cadastrad'+(T.one=='núcleo'||T.one=='usuário'||T.one=='modelo'?'o':'a')+'.'))});
 $('#eX').addEventListener('click',()=>$('#ed').classList.remove('on'));
 $('#cAdd').addEventListener('click',()=>openEd(null));
 const VIEWS={inicio,alunos,novo:()=>{},turmas,exames,config};
@@ -596,6 +618,7 @@ document.addEventListener('click',e=>{const f=e.target.closest('[data-ficha]');i
  const ea=e.target.closest('[data-edal]');if(ea){const o=$('#alT').classList.contains('on');$('#alT').classList.remove('on');editAl(+ea.dataset.edal,o?'turmas':'alunos');return}
  const vc=e.target.closest('[data-vc]');if(vc){setVP(vc.dataset.vc);return}
  const ad=e.target.closest('[data-adoc]');if(ad){docK=ad.dataset.adoc;$('#docIn').click();return}
+ const md=e.target.closest('[data-mdoc]');if(md){verModelo(md.dataset.mdoc);return}
  const vd=e.target.closest('[data-vdoc]');if(vd){verDoc(vd.dataset.vdoc);return}
  const tb=e.target.closest('[data-tab]');if(tb){cTab=tb.dataset.tab;config();return}
  const eb=e.target.closest('[data-ed]');if(eb){openEd(eb.dataset.ed);return}

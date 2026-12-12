@@ -38,6 +38,7 @@ O sistema junta **tudo em um só lugar**, sempre atualizado e disponível para q
 - Cadastrar e editar núcleos (sede, escolas, outros locais), turmas (dias, horário, professor) e usuários.
 - Criar acesso para professores, mestres e administradores; o novo usuário recebe um convite por e-mail.
 - Ajustar a lista de faixas e o tempo mínimo em cada uma para o próximo exame.
+- Guardar os modelos de documentos (termo LGPD, uso de imagem, declaração de saúde) para imprimir e colher a assinatura.
 - Desativar em vez de apagar, para não perder o histórico.
 
 **Segurança e privacidade (LGPD)**
