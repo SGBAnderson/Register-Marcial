@@ -53,6 +53,8 @@ main{padding:28px clamp(16px,4vw,48px) 60px;max-width:1240px;width:100%}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .card{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--bg)}
 .card h2{margin-bottom:14px}
+.h2r{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.h2r h2{margin:0}.h2r .btn{white-space:nowrap;flex:0 0 auto}
+@media(max-width:420px){.h2r .pl{display:none}.h2r .btn{padding-inline:8px}}
 .bars{display:grid;grid-template-columns:auto minmax(0,1fr) 2.2em;gap:8px 12px;align-items:center;font-size:15px}
 .bar{height:14px;border-radius:4px;background:var(--ink);opacity:.85}
 .bars .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
@@ -201,6 +203,7 @@ main{padding-bottom:100px}
 <symbol id="i-cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2.5l1.5-2h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.8"/></symbol>
 <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h5"/></symbol>
 <symbol id="i-clip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.6-8.6a3.4 3.4 0 0 1 4.8 4.8l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></symbol>
+<symbol id="i-pr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></symbol>
 <symbol id="i-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></symbol>
 </defs></svg>
 
@@ -448,7 +451,7 @@ function ficha(id){const a=AL.find(x=>x.id==id);if(!a||!vis(a))return go('alunos
   <div class="card"><h2>Matrícula</h2><dl><dt>Turma</dt><dd>${esc(t.n)}</dd><dt>Núcleo</dt><dd>${esc(nuc(t.nuc).n)}</dd><dt>Horário</dt><dd>${esc(t.dias)}</dd><dt>Professor</dt><dd>${esc(profN(t))}</dd><dt>Ingresso</dt><dd>${fmt(a.hist[a.hist.length-1].d)}</dd>${(fq=>fq.t?`<dt>Frequência</dt><dd>${fq.pc<75?`<span class="tag warn">${fq.pc}%</span>`:`<b>${fq.pc}%</b>`} <span class="sub">(${fq.n} de ${fq.t} aulas, últimas 8 semanas)</span></dd>`:'')(freq(a))}</dl></div>
   <div class="card"><h2>${menor?'Responsável':'Contato'}</h2><dl>${menor?`<dt>Nome</dt><dd>${esc(a.resp)||'—'}</dd><dt>Parentesco</dt><dd>${esc(a.par)||'—'}</dd>`:''}<dt>WhatsApp</dt><dd>${esc(a.tel)||'—'}</dd>${a.resp2?`<dt>2º responsável</dt><dd>${esc(a.resp2)}${a.par2?` (${esc(a.par2)})`:''}</dd><dt>WhatsApp</dt><dd>${esc(a.tel2)||'—'}</dd>`:''}${a.escola?`<dt>Escola</dt><dd>${esc(a.escola)}</dd><dt>Série</dt><dd>${esc(a.serie)||'—'}</dd>`:''}</dl></div>
   <div class="card"><h2>Histórico de graduações</h2><ul class="tl">${a.hist.map(h=>`<li>${chip(h.f)}<span>${BELTS[h.f][0]}</span><span class="sub">${fmt(h.d)}</span></li>`).join('')}</ul></div>
-  <div class="card"><h2>Saúde e autorizações</h2><dl style="align-items:center"><dt>Saúde</dt><dd>${docB(a,'saude')}</dd><dt>Termo LGPD</dt><dd>${docB(a,'lgpd')}</dd><dt>Uso de imagem</dt><dd>${docB(a,'img')}</dd></dl></div>
+  <div class="card"><div class="h2r"><h2>Saúde e autorizações</h2><button class="btn xs adm" type="button" id="ptBtn" aria-label="Imprimir termos preenchidos"><svg><use href="#i-pr"/></svg><span class="pl">Imprimir termos</span></button></div><dl style="align-items:center"><dt>Saúde</dt><dd>${docB(a,'saude')}</dd><dt>Termo LGPD</dt><dd>${docB(a,'lgpd')}</dd><dt>Uso de imagem</dt><dd>${docB(a,'img')}</dd></dl></div>
   <div class="card" style="grid-column:1/-1"><h2>Observações</h2>${a.obs?`<p style="margin:0;white-space:pre-line">${esc(a.obs)}</p>`:'<p class="sub" style="margin:0">Nenhuma observação.</p>'}</div>
  </div>`;
  $('#edit').addEventListener('click',()=>editAl(id,'ficha'));$('#fFicha').addEventListener('click',()=>$('#fichaIn').click());show('ficha');}
@@ -556,8 +559,14 @@ let mdId=null;
 function verModelo(id){const d=DOCS.find(x=>x.id==id);if(!d)return;mdId=id;$('#mdT').textContent=d.n;
  $('#mdS').textContent=`Anexado em: ${VINC.find(v=>v[0]==d.vinc)[1]}. Os espaços em branco são preenchidos à mão.`;$('#mdB').innerHTML=modHTML(d);$('#mdV').classList.add('on');$('#mdV .dlg').scrollTop=0;$('#mdX').focus({preventScroll:true})}
 $('#mdX').addEventListener('click',()=>$('#mdV').classList.remove('on'));
-$('#mdP').addEventListener('click',()=>{const d=DOCS.find(x=>x.id==mdId),w=window.open('','_blank');if(!w)return toast('Libere as janelas pop-up para imprimir.');
- w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(d.n)}</title><style>body{font:12pt/1.6 Georgia,serif;max-width:17cm;margin:2cm auto;color:#000}.mt{text-align:center;font-weight:bold;font-size:13pt;margin-bottom:1.5em}p{margin:0 0 1em}.ph{letter-spacing:1px}</style></head><body>${modHTML(d)}</body></html>`);w.document.close();w.focus();w.print()});
+function imprimir(d,vals,tit){const w=window.open('','_blank');if(!w)return toast('Libere as janelas pop-up para imprimir.');
+ w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(tit||d.n)}</title><style>body{font:12pt/1.6 Georgia,serif;max-width:17cm;margin:2cm auto;color:#000}.mt{text-align:center;font-weight:bold;font-size:13pt;margin-bottom:1.5em}p{margin:0 0 1em}.ph{letter-spacing:1px}</style></head><body>${modHTML(d,vals)}</body></html>`);w.document.close();w.focus();w.print()}
+$('#mdP').addEventListener('click',()=>imprimir(DOCS.find(x=>x.id==mdId)));
+const valsAl=a=>{const v={aluno:a.nome,nascimento:fmt(a.nasc),associacao:ASSOC};if(a.resp){v.responsavel=a.resp;if(a.par)v.parentesco=a.par.toLowerCase()}return v};
+function termosAl(){const a=AL.find(x=>x.id==fichaId);if(!a)return;const l=DOCS.filter(d=>d.ativo).sort((x,y)=>(x.vinc=='outro')-(y.vinc=='outro'));
+ $('#atT').textContent='Imprimir termos';$('#atS').textContent=`Os termos saem preenchidos com os dados de ${a.nome}${a.resp?'':' (sem responsável cadastrado, o nome do responsável fica em branco)'}. Cidade, data e assinatura são preenchidas à mão.`;
+ $('#atL').innerHTML=l.map(d=>{const v=VINC.find(x=>x[0]==d.vinc),tem=d.vinc!='outro'&&(a.docs||{})[d.vinc];return `<div class="row"><span class="av"><svg style="width:20px;height:20px"><use href="#i-doc"/></svg></span><span><span class="nm">${esc(d.n)}</span><br><span class="sub">${d.vinc=='outro'?'Só para imprimir':'Anexar em: '+esc(v[1])}</span></span><span class="rt">${tem?'<span class="tag">Já anexado</span>':''}</span><span class="ra"><button class="btn sm" type="button" data-pdoc="${d.id}" aria-label="Imprimir ${esc(d.n)} preenchido"><svg><use href="#i-pr"/></svg>Imprimir</button></span></div>`}).join('')||'<div class="empty">Nenhum modelo ativo. Cadastre em Configurações → Documentos.</div>';
+ $('#alT').classList.add('on');$('#alT .dlg').scrollTop=0;$('#atX').focus({preventScroll:true})}
 const PAL=[['#f4f4f0','Branca'],['#f2c200','Amarela'],['#f08a1c','Laranja'],['#1f9d4c','Verde'],['#1d4fd6','Azul'],['#7b3fb3','Roxa'],['#7a4a24','Marrom'],['#d0202e','Vermelha'],['#111','Preta']];
 const ATV={k:'ativo',type:'check'},nA=a=>a.filter(x=>x.ativo!==false);
 const TABS={
@@ -618,6 +627,8 @@ document.addEventListener('click',e=>{const f=e.target.closest('[data-ficha]');i
  const ea=e.target.closest('[data-edal]');if(ea){const o=$('#alT').classList.contains('on');$('#alT').classList.remove('on');editAl(+ea.dataset.edal,o?'turmas':'alunos');return}
  const vc=e.target.closest('[data-vc]');if(vc){setVP(vc.dataset.vc);return}
  const ad=e.target.closest('[data-adoc]');if(ad){docK=ad.dataset.adoc;$('#docIn').click();return}
+ const pt=e.target.closest('#ptBtn');if(pt){termosAl();return}
+ const pdc=e.target.closest('[data-pdoc]');if(pdc){const a=AL.find(x=>x.id==fichaId),d=DOCS.find(x=>x.id==pdc.dataset.pdoc);imprimir(d,valsAl(a),d.n+' - '+a.nome);return}
  const md=e.target.closest('[data-mdoc]');if(md){verModelo(md.dataset.mdoc);return}
  const vd=e.target.closest('[data-vdoc]');if(vd){verDoc(vd.dataset.vdoc);return}
  const tb=e.target.closest('[data-tab]');if(tb){cTab=tb.dataset.tab;config();return}
