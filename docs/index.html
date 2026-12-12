@@ -149,7 +149,7 @@ form .sec h2{font-size:20px;margin-bottom:12px}
 .pvb{display:none;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;background:color-mix(in srgb,var(--blue) 12%,var(--bg));border:1px solid color-mix(in srgb,var(--blue) 35%,transparent);border-radius:14px;padding:12px 16px;margin-bottom:20px;font-size:15px}
 .pvb b{color:var(--blue)}
 .pv .pvb{display:flex}
-.pv .adm{display:none!important}
+.pv .adm,.pvp .exm{display:none!important}
 #vcBtn{white-space:nowrap;flex:0 0 auto;justify-content:center}
 @media(max-width:600px){#vcBtn{flex:1 0 auto}}
 .view{display:none}.view.on{display:block}
@@ -190,7 +190,7 @@ main{padding-bottom:100px}
  <a href="#inicio" data-v="inicio"><svg><use href="#i-home"/></svg>Início</a>
  <a href="#alunos" data-v="alunos"><svg><use href="#i-users"/></svg>Alunos</a>
  <a href="#turmas" data-v="turmas"><svg><use href="#i-cal"/></svg>Turmas</a>
- <a href="#exames" data-v="exames"><svg><use href="#i-belt"/></svg>Exames</a>
+ <a href="#exames" data-v="exames" class="exm"><svg><use href="#i-belt"/></svg>Exames</a>
  <a href="#config" data-v="config" class="cfg adm"><svg><use href="#i-gear"/></svg>Configurações</a>
  <div class="note">Protótipo para apresentação. Todos os nomes e dados são fictícios.</div>
 </nav>
@@ -269,7 +269,7 @@ main{padding-bottom:100px}
  </section>
 
  <section class="view" id="v-exames">
-  <div class="head"><div><h1>Exame de faixa</h1><p>Alunos ativos que já cumpriram o tempo mínimo na faixa atual (definido em Configurações, aba Faixas). <span class="tag f2">Fase 2</span></p></div>
+  <div class="head"><div><h1>Exame de faixa</h1><p>Alunos ativos que já cumpriram o tempo mínimo na faixa atual (definido em Configurações, aba Faixas). Só o mestre e os administradores veem esta área. <span class="tag f2">Fase 2</span></p></div>
    <button class="btn pri" id="aprov" type="button">Registrar aprovação</button></div>
   <div class="filters"><select id="eN" aria-label="Núcleo"></select></div>
   <div class="list" id="exLista"></div>
@@ -319,7 +319,7 @@ const ini=n=>n.split(' ').filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join('')
 const BELTS=[['Branca','#f4f4f0'],['Branca ponta amarela','#f4f4f0','#f2c200'],['Amarela','#f2c200'],['Amarela ponta verde','#f2c200','#1f9d4c'],['Verde','#1f9d4c'],['Verde ponta azul','#1f9d4c','#1d4fd6'],['Azul','#1d4fd6'],['Azul ponta vermelha','#1d4fd6','#d0202e'],['Vermelha','#d0202e'],['Vermelha ponta preta','#d0202e','#111'],['Preta 1º Dan','#111']];
 const chip=(f,big)=>{const b=BELTS[f];return `<span class="belt${b[2]?' tip':''}${big?' big':''}" style="--c:${b[1]};--t:${b[2]||b[1]}" title="${b[0]}"></span>`};
 const NUC=[{id:'sede',n:'Sede da associação',tipo:'Sede',end:'Rua das Palmeiras, 120',contato:'',ativo:true},{id:'esA',n:'E.M. Monteiro Lobato',tipo:'Escola',end:'Av. Brasil, 1500',contato:'Coordenação: Sra. Márcia',ativo:true},{id:'esB',n:'E.E. Cecília Meireles',tipo:'Escola',end:'Rua Sete de Setembro, 45',contato:'Direção: Sr. Paulo',ativo:true}];
-const USR=[{id:'u1',n:'Diretoria da associação',email:'diretoria@exemplo.org.br',tel:'(11) 95555-0100',perfil:'Administrador',ativo:true},{id:'u2',n:'Prof. Ricardo Alves',email:'ricardo@exemplo.org.br',tel:'(11) 95555-0111',perfil:'Administrador',ativo:true},{id:'u3',n:'Prof.ª Juliana Rocha',email:'juliana@exemplo.org.br',tel:'(11) 95555-0122',perfil:'Professor',ativo:true},{id:'u4',n:'Prof. Marcos Lima',email:'marcos@exemplo.org.br',tel:'(11) 95555-0133',perfil:'Professor',ativo:true}];
+const USR=[{id:'u1',n:'Diretoria da associação',email:'diretoria@exemplo.org.br',tel:'(11) 95555-0100',perfil:'Administrador',ativo:true},{id:'u2',n:'Mestre Ricardo Alves',email:'ricardo@exemplo.org.br',tel:'(11) 95555-0111',perfil:'Mestre',ativo:true},{id:'u3',n:'Prof.ª Juliana Rocha',email:'juliana@exemplo.org.br',tel:'(11) 95555-0122',perfil:'Professor',ativo:true},{id:'u4',n:'Prof. Marcos Lima',email:'marcos@exemplo.org.br',tel:'(11) 95555-0133',perfil:'Professor',ativo:true}];
 const usr=id=>USR.find(u=>u.id==id),profN=t=>usr(t.pid)?.n||'Sem professor';
 const DN=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const diasTxt=t=>{const d=[...t.wd].sort().map(i=>DN[i]);return (d.length>1?d.slice(0,-1).join(', ')+' e '+d[d.length-1]:d[0]||'')+', '+String(t.hora).replace(/^0(?=\d)/,'').replace(':','h').replace(/h00$/,'h')};
@@ -360,7 +360,7 @@ const freq=(a,f=c=>c.d>=d56)=>{const s=(CH[a.turma]||[]).filter(c=>f(c)&&a.id in
 const DS=['dom','seg','ter','qua','qui','sex','sáb'];
 
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2800)};
-let VP=null;const meu=t=>!VP||t?.pid==VP,vis=a=>meu(tur(a.turma));
+let VP=null;const vpP=()=>usr(VP)?.perfil,meu=t=>!VP||vpP()=='Mestre'||t?.pid==VP,vis=a=>meu(tur(a.turma));
 const ativos=()=>AL.filter(a=>a.status=='Ativo'&&vis(a));
 const aptos=()=>ativos().filter(a=>a.faixa<BELTS.length-1&&months(a.desde)>=BELTS[a.faixa][3]);
 const barRows=(rows)=>{const mx=Math.max(1,...rows.map(r=>r[2]));return rows.map(r=>`<span class="lbl">${r[0]}${r[1]}</span><span><span class="bar" style="display:block;width:${r[2]/mx*100}%;${r[3]||''}"></span></span><span class="n">${r[2]}</span>`).join('')};
@@ -370,7 +370,7 @@ function inicio(){
  $('#hoje').textContent=today.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  const at=ativos(),mt=TUR.filter(t=>t.ativo&&meu(t)),mn=NUC.filter(n=>n.ativo&&mt.some(t=>t.nuc==n.id));
  $('#inT').textContent=VP?'Painel de '+usr(VP).n:'Painel da associação';
- $('#kpis').innerHTML=[[at.length,'alunos ativos'],[at.filter(a=>age(a.nasc)<18).length,'crianças e jovens'],[mt.length,(mt.length==1?'turma':'turmas')+' em '+mn.length+(mn.length==1?' núcleo':' núcleos')],[aptos().length,'aptos a exame']].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
+ $('#kpis').innerHTML=[[at.length,'alunos ativos'],[at.filter(a=>age(a.nasc)<18).length,'crianças e jovens'],[mt.length,(mt.length==1?'turma':'turmas')+' em '+mn.length+(mn.length==1?' núcleo':' núcleos')],vpP()=='Professor'?(k=>[k,'com frequência abaixo de 75%'])(at.filter(a=>{const f=freq(a);return f.t&&f.pc<75}).length):[aptos().length,'aptos a exame']].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
  $('#porFaixa').innerHTML=barRows(BELTS.map((b,i)=>[chip(i),`<span class="sub">${b[0].replace(' ponta ',' p. ')}</span>`,at.filter(a=>a.faixa==i).length,`background:${b[1]=='#f4f4f0'?'#cfcfc8':b[1]}`]).filter(r=>r[2]));
  $('#porNucleo').innerHTML=barRows(mn.map(n=>['',esc(n.n),at.filter(a=>tur(a.turma).nuc==n.id).length,'background:var(--red)']));
  const m=today.getMonth();$('#anivT').textContent='Aniversariantes de '+MES[m];
@@ -483,9 +483,9 @@ const TABS={
   check:(v,o)=>o&&!v.ativo&&ativos().some(a=>a.turma==o.id)?'Esta turma tem alunos ativos. Mude os alunos de turma antes de desativar.':'',
   after:t=>{t.dias=diasTxt(t);CH[t.id]=CH[t.id]||[]}},
  usuarios:{add:'Novo usuário',one:'usuário',pre:'u',items:()=>USR,neu:()=>({perfil:'Professor',ativo:true}),
-  note:`<div class="card" style="margin-bottom:14px"><h2>Perfis de acesso</h2><dl><dt>Administrador</dt><dd>Vê e altera tudo, inclusive estas configurações.</dd><dt>Professor</dt><dd>Vê apenas os alunos das próprias turmas, faz chamada e registra exames.</dd></dl></div>`,
-  F:[{k:'n',l:'Nome',req:1,wide:1},{k:'email',l:'E-mail (usado no login)',type:'email',req:1},{k:'tel',l:'WhatsApp',type:'tel'},{k:'perfil',l:'Perfil',type:'select',opts:()=>[['Professor','Professor'],['Administrador','Administrador']]},{...ATV,l:'Acesso liberado'}],
-  row:u=>{const n=TUR.filter(t=>t.pid==u.id&&t.ativo).length;return [ini(u.n),u.n,u.email,`<span class="tag${u.perfil=='Administrador'?' f2':''}">${u.perfil}</span> ${n?n+' turma'+(n==1?'':'s'):''}`,u.ativo,1]},
+  note:`<div class="card" style="margin-bottom:14px"><h2>Perfis de acesso</h2><dl><dt>Administrador</dt><dd>Vê e altera tudo, inclusive estas configurações.</dd><dt>Mestre</dt><dd>Vê todas as turmas e alunos, faz chamada e é quem vê e registra os exames de faixa.</dd><dt>Professor</dt><dd>Vê apenas os alunos das próprias turmas e faz chamada. Não vê a área de exames.</dd></dl></div>`,
+  F:[{k:'n',l:'Nome',req:1,wide:1},{k:'email',l:'E-mail (usado no login)',type:'email',req:1},{k:'tel',l:'WhatsApp',type:'tel'},{k:'perfil',l:'Perfil',type:'select',opts:()=>[['Professor','Professor'],['Mestre','Mestre'],['Administrador','Administrador']]},{...ATV,l:'Acesso liberado'}],
+  row:u=>{const n=TUR.filter(t=>t.pid==u.id&&t.ativo).length;return [ini(u.n),u.n,u.email,`<span class="tag${u.perfil!='Professor'?' f2':''}">${u.perfil}</span> ${n?n+' turma'+(n==1?'':'s'):''}`,u.ativo,1]},
   check:(v,o)=>!v.email.includes('@')?'Informe um e-mail válido.':o&&!v.ativo&&TUR.some(t=>t.pid==o.id&&t.ativo)?'Este usuário é professor de turmas ativas. Troque o professor dessas turmas antes.':'',
   msg:(v,nw)=>nw?`Usuário criado. No sistema real, ${v.email} recebe um convite por e-mail para criar a senha.`:''},
  faixas:{add:'Nova faixa',one:'faixa',items:()=>BELTS.map((b,i)=>({id:i,n:b[0],c:b[1],t:b[2]||'',min:b[3]})),neu:()=>({c:'#111',t:'',min:12}),
@@ -501,7 +501,7 @@ const fld=(f,v)=>{const id='e_'+f.k;
  return `<div class="f${f.wide?' wide':''}"><label for="${id}">${f.l}${f.req?' *':''}</label>${inp}</div>`};
 const rd=f=>{const e=$('#e_'+f.k);return f.type=='check'?e.checked:f.type=='days'?[...e.querySelectorAll('input:checked')].map(i=>+i.value):f.type=='number'?(e.value===''?'':+e.value):e.value.trim()};
 function config(){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==cTab));const T=TABS[cTab];$('#cAddT').textContent=T.add;
- $('#cBody').innerHTML=(T.note||'')+`<div class="list">${T.items().map(o=>{const[a,n,sb,r,at,av]=T.row(o);return `<div class="row"><span class="av">${cTab=='faixas'?a:esc(a)}</span><span><span class="nm">${esc(n)}</span><br><span class="sub">${esc(sb)}</span></span><span class="rt">${at?'':'<span class="tag warn">Inativo</span>'}<span class="sub">${av?r:esc(r)}</span></span><span class="ra">${cTab=='usuarios'&&o.perfil=='Professor'&&o.ativo?`<button class="btn sm" type="button" data-vc="${o.id}" aria-label="Ver o sistema como ${esc(n)}"><svg><use href="#i-eye"/></svg>Ver como</button>`:''}<button class="btn sm" type="button" data-ed="${o.id}" aria-label="Editar ${esc(n)}"><svg><use href="#i-edit"/></svg>Editar</button></span></div>`}).join('')||'<div class="empty">Nada cadastrado ainda.</div>'}</div>`}
+ $('#cBody').innerHTML=(T.note||'')+`<div class="list">${T.items().map(o=>{const[a,n,sb,r,at,av]=T.row(o);return `<div class="row"><span class="av">${cTab=='faixas'?a:esc(a)}</span><span><span class="nm">${esc(n)}</span><br><span class="sub">${esc(sb)}</span></span><span class="rt">${at?'':'<span class="tag warn">Inativo</span>'}<span class="sub">${av?r:esc(r)}</span></span><span class="ra">${cTab=='usuarios'&&o.perfil!='Administrador'&&o.ativo?`<button class="btn sm" type="button" data-vc="${o.id}" aria-label="Ver o sistema como ${esc(n)}"><svg><use href="#i-eye"/></svg>Ver como</button>`:''}<button class="btn sm" type="button" data-ed="${o.id}" aria-label="Editar ${esc(n)}"><svg><use href="#i-edit"/></svg>Editar</button></span></div>`}).join('')||'<div class="empty">Nada cadastrado ainda.</div>'}</div>`}
 function openEd(id){const T=TABS[cTab];cEd=id==null?null:T.items().find(x=>String(x.id)==String(id));const v=cEd||T.neu();
  $('#eT').textContent=cEd?'Editar '+T.one:T.add;$('#eB').innerHTML=`<div class="fields">${T.F.map(f=>fld(f,v[f.k])).join('')}</div>`;$('#eErr').textContent='';$('#ed').classList.add('on');$('#e_n').focus()}
 $('#eF').addEventListener('submit',e=>{e.preventDefault();const T=TABS[cTab],v={};T.F.forEach(f=>v[f.k]=rd(f));
@@ -512,7 +512,7 @@ $('#eF').addEventListener('submit',e=>{e.preventDefault();const T=TABS[cTab],v={
 $('#eX').addEventListener('click',()=>$('#ed').classList.remove('on'));
 $('#cAdd').addEventListener('click',()=>openEd(null));
 const VIEWS={inicio,alunos,novo:()=>{},turmas,exames,config};
-function show(v){if(VP&&(v=='config'||v=='novo'))v='inicio';cur=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id=='v-'+v));
+function show(v){if(VP&&(v=='config'||v=='novo'||(v=='exames'&&vpP()=='Professor')))v='inicio';cur=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id=='v-'+v));
  const nv=v=='ficha'||v=='novo'?'alunos':v=='hist'?'turmas':v;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v==nv));if(VIEWS[v])VIEWS[v]();window.scrollTo(0,0)}
 function go(v){if(v=='novo'&&!editId)preenche(null);if(location.hash!='#'+v)history.replaceState(null,'','#'+v);show(v)}
 const route=()=>{const h=location.hash.slice(1);if(h=='novo')editId=null;go(VIEWS[h]?h:'inicio')};
@@ -528,13 +528,13 @@ document.addEventListener('click',e=>{const f=e.target.closest('[data-ficha]');i
  const eb=e.target.closest('[data-ed]');if(eb){openEd(eb.dataset.ed);return}
  const a=e.target.closest('a[href^="#"]');if(a&&a.getAttribute('href')=='#'+cur&&cur!='novo'){e.preventDefault();show(cur)}
  if(a&&a.getAttribute('href')=='#novo'){editId=null;preenche(null);if(cur=='novo')e.preventDefault()}});
-function setVP(id){VP=id||null;const u=usr(VP);document.body.classList.toggle('pv',!!VP);$('#alT').classList.remove('on');
+function setVP(id){VP=id||null;const u=usr(VP);document.body.classList.toggle('pv',!!VP);document.body.classList.toggle('pvp',vpP()=='Professor');$('#alT').classList.remove('on');
  ['#q','#fN','#fF','#fS','#eN'].forEach(k=>$(k).value='');refreshOpts();
- if(VP){const n=TUR.filter(t=>t.ativo&&t.pid==VP).length;$('#pvT').innerHTML=`Você está vendo o sistema como <b>${esc(u.n)}</b> (perfil Professor): só ${n==1?'a turma':'as '+n+' turmas'} desse professor, sem Configurações e sem editar cadastros.`;go('inicio');toast('Modo de visualização como professor.')}
+ if(VP){const n=TUR.filter(t=>t.ativo&&t.pid==VP).length;$('#pvT').innerHTML=`Você está vendo o sistema como <b>${esc(u.n)}</b> (perfil ${u.perfil}): `+(u.perfil=='Mestre'?'todas as turmas e os exames de faixa, sem Configurações e sem editar cadastros.':`só ${n==1?'a turma':'as '+n+' turmas'} desse professor, sem Exames, sem Configurações e sem editar cadastros.`);go('inicio');toast('Modo de visualização como '+u.perfil.toLowerCase()+'.')}
  else{toast('De volta à visão de administrador.');show(cur)}}
-$('#vcBtn').addEventListener('click',()=>{const l=USR.filter(u=>u.perfil=='Professor'&&u.ativo);
- $('#atT').textContent='Ver como professor';$('#atS').textContent='Escolha um professor. O sistema passa a mostrar só o que esse professor vê. Nada é alterado.';
- $('#atL').innerHTML=l.map(u=>{const ts=TUR.filter(t=>t.ativo&&t.pid==u.id);return `<div class="row"><span class="av">${esc(ini(u.n))}</span><span><span class="nm">${esc(u.n)}</span><br><span class="sub">${ts.length?ts.map(t=>esc(t.n)).join(', '):'Nenhuma turma ativa'}</span></span><span></span><span class="ra"><button class="btn sm" type="button" data-vc="${u.id}"><svg><use href="#i-eye"/></svg>Ver como</button></span></div>`}).join('')||'<div class="empty">Nenhum professor cadastrado.</div>';
+$('#vcBtn').addEventListener('click',()=>{const l=USR.filter(u=>u.perfil!='Administrador'&&u.ativo).sort((x,y)=>(x.perfil!='Mestre')-(y.perfil!='Mestre'));
+ $('#atT').textContent='Ver como professor';$('#atS').textContent='Escolha um mestre ou professor. O sistema passa a mostrar só o que essa pessoa vê. Nada é alterado.';
+ $('#atL').innerHTML=l.map(u=>{const ts=TUR.filter(t=>t.ativo&&t.pid==u.id);return `<div class="row"><span class="av">${esc(ini(u.n))}</span><span><span class="nm">${esc(u.n)}</span><br><span class="sub">${u.perfil} · ${ts.length?ts.map(t=>esc(t.n)).join(', '):'nenhuma turma ativa'}</span></span><span></span><span class="ra"><button class="btn sm" type="button" data-vc="${u.id}"><svg><use href="#i-eye"/></svg>Ver como</button></span></div>`}).join('')||'<div class="empty">Nenhum professor cadastrado.</div>';
  $('#alT').classList.add('on');$('#alT .dlg').scrollTop=0;$('#atX').focus({preventScroll:true})});
 $('#lgf').addEventListener('submit',e=>{e.preventDefault();$('#login').classList.remove('on');toast('Bem-vindo! Este é um protótipo com dados fictícios.')});
 route();

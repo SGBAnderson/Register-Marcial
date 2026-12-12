@@ -35,13 +35,14 @@ O sistema junta **tudo em um só lugar**, sempre atualizado e disponível para q
 
 **Configurações (só para administradores)**
 - Cadastrar e editar núcleos (sede, escolas, outros locais), turmas (dias, horário, professor) e usuários.
-- Criar acesso para professores e administradores; o novo usuário recebe um convite por e-mail.
+- Criar acesso para professores, mestres e administradores; o novo usuário recebe um convite por e-mail.
 - Ajustar a lista de faixas e o tempo mínimo em cada uma para o próximo exame.
 - Desativar em vez de apagar, para não perder o histórico.
 
 **Segurança e privacidade (LGPD)**
 - Acesso com login e senha.
 - Cada professor vê apenas os alunos das suas turmas; a diretoria vê tudo.
+- Exames de faixa só aparecem para o mestre e os administradores.
 - Controle dos termos de consentimento dos pais e da autorização de uso de imagem, exigidos por lei para crianças.
 
 ## O que será entregue, em etapas
